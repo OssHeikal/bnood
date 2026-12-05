@@ -7,7 +7,7 @@ VoucherDraft voucherDraftFromAppVoucher(
   String? clientId,
 }) {
   final hasLinkedProvider =
-      voucher.isSpend &&
+      voucher.usesSpendShape &&
       (voucher.supplierId != null || voucher.craftsmanId != null);
   return VoucherDraft(
     clientId: clientId ?? voucher.clientId,
@@ -31,5 +31,6 @@ VoucherDraft voucherDraftFromAppVoucher(
     date: voucher.voucherDate,
     editingTransactionId: voucher.id,
     providerLinkedToClient: hasLinkedProvider ? true : null,
+    originalVoucherId: voucher.originalVoucherId,
   );
 }

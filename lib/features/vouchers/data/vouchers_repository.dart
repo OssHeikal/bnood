@@ -1,6 +1,8 @@
 import 'package:bnood/features/vouchers/data/vouchers_api.dart';
 import 'package:bnood/features/vouchers/data/app_voucher_receipt.dart';
 import 'package:bnood/features/vouchers/data/app_voucher_record.dart';
+import 'package:bnood/features/vouchers/domain/voucher_return_amount.dart'
+    as return_cap;
 
 class VouchersRepository {
   VouchersRepository(this._api);
@@ -9,13 +11,15 @@ class VouchersRepository {
 
   Future<VouchersListPage> listVouchers({
     String? q,
+    String? type,
     int page = 1,
     int perPage = 50,
-  }) => _api.listVouchers(q: q, page: page, perPage: perPage);
+  }) => _api.listVouchers(q: q, type: type, page: page, perPage: perPage);
 
   Future<VouchersListPage> listClientVouchers({
     required String clientId,
     String? q,
+    String? type,
     String? itemId,
     String? from,
     String? to,
@@ -25,6 +29,7 @@ class VouchersRepository {
   }) => _api.listClientVouchers(
     clientId: clientId,
     q: q,
+    type: type,
     itemId: itemId,
     from: from,
     to: to,
@@ -36,17 +41,23 @@ class VouchersRepository {
   Future<VouchersListPage> listProviderVouchers({
     required String providerId,
     String? q,
+    String? type,
     int page = 1,
     int perPage = 50,
   }) => _api.listProviderVouchers(
     providerId: providerId,
     q: q,
+    type: type,
     page: page,
     perPage: perPage,
   );
 
-  Future<List<AppVoucher>> listAllClientVouchers(String clientId) =>
-      _listAll((page) => listClientVouchers(clientId: clientId, page: page));
+  Future<List<AppVoucher>> listAllClientVouchers(
+    String clientId, {
+    String? type,
+  }) => _listAll(
+    (page) => listClientVouchers(clientId: clientId, type: type, page: page),
+  );
 
   Future<List<AppVoucher>> listAllProviderVouchers(String providerId) =>
       _listAll(
@@ -65,6 +76,7 @@ class VouchersRepository {
     String? itemId,
     String? providerId,
     String? expenseClassification,
+    String? originalVoucherId,
   }) => _api.createVoucher(
     clientId: clientId,
     type: type,
@@ -75,6 +87,7 @@ class VouchersRepository {
     itemId: itemId,
     providerId: providerId,
     expenseClassification: expenseClassification,
+    originalVoucherId: originalVoucherId,
   );
 
   Future<AppVoucher> patchVoucher({
@@ -88,6 +101,8 @@ class VouchersRepository {
     String? providerId,
     String? expenseClassification,
     bool clearProvider = false,
+    String? originalVoucherId,
+    bool clearOriginalVoucher = false,
   }) => _api.patchVoucher(
     id: id,
     amountMinor: amountMinor,
@@ -99,7 +114,31 @@ class VouchersRepository {
     providerId: providerId,
     expenseClassification: expenseClassification,
     clearProvider: clearProvider,
+    originalVoucherId: originalVoucherId,
+    clearOriginalVoucher: clearOriginalVoucher,
   );
+
+  Future<int> maxReturnableAmountMinor({
+    required String clientId,
+    required String originalVoucherId,
+    required int originalAmountMinor,
+    String? excludeVoucherId,
+  }) async {
+    final returns = await listAllClientVouchers(
+      clientId,
+      type: 'return',
+    );
+    final amounts = <int>[];
+    for (final voucher in returns) {
+      if (voucher.originalVoucherId != originalVoucherId) continue;
+      if (excludeVoucherId != null && voucher.id == excludeVoucherId) continue;
+      amounts.add(voucher.amountMinor);
+    }
+    return return_cap.maxReturnableAmountMinor(
+      originalAmountMinor: originalAmountMinor,
+      linkedReturnAmounts: amounts,
+    );
+  }
 
   Future<void> deleteVoucher(String id) => _api.deleteVoucher(id);
 

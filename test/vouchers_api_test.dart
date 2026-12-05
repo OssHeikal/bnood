@@ -64,6 +64,49 @@ void main() {
       api.close();
     });
 
+    test('listClientVouchers sends type query param', () async {
+      late Uri uri;
+      final api = _vouchersApi((options) async {
+        uri = options.uri;
+        return jsonResponse(
+          '{"success":true,"data":[],"meta":{"page":1,"per_page":20,"total":0}}',
+        );
+      });
+      await api.listClientVouchers(
+        clientId: 'c1',
+        type: 'return',
+        page: 1,
+        perPage: 20,
+      );
+      expect(uri.queryParameters['type'], 'return');
+      api.close();
+    });
+
+    test('create spend_return sends original_voucher_id and spend fields', () async {
+      late Object? body;
+      final api = _vouchersApi((options) async {
+        body = options.data;
+        return jsonResponse(
+          '{"success":true,"data":{"id":"01JV","client_id":"c1","type":"spend_return","amount":100,"date":"2026-11-09","payment_method":"cash","is_return":true}}',
+        );
+      });
+      await api.createVoucher(
+        clientId: 'c1',
+        type: 'spend_return',
+        amountMinor: 100,
+        voucherDate: '2026-11-09',
+        method: 'cash',
+        itemId: 'i1',
+        expenseClassification: 'materials',
+        originalVoucherId: 'orig1',
+      );
+      final map = body! as Map;
+      expect(map['type'], 'spend_return');
+      expect(map['original_voucher_id'], 'orig1');
+      expect(map['item_id'], 'i1');
+      api.close();
+    });
+
     test('listClientVouchers sends item_id query param', () async {
       late Uri uri;
       final api = _vouchersApi((options) async {

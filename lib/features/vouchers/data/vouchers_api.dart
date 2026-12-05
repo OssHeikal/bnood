@@ -45,13 +45,15 @@ class VouchersApi {
 
   Future<VouchersListPage> listVouchers({
     String? q,
+    String? type,
     int page = 1,
     int perPage = 50,
-  }) => _list(_prefix, q: q, page: page, perPage: perPage);
+  }) => _list(_prefix, q: q, type: type, page: page, perPage: perPage);
 
   Future<VouchersListPage> listClientVouchers({
     required String clientId,
     String? q,
+    String? type,
     String? itemId,
     String? from,
     String? to,
@@ -61,6 +63,7 @@ class VouchersApi {
   }) => _list(
     '/v1/clients/$clientId/vouchers',
     q: q,
+    type: type,
     itemId: itemId,
     from: from,
     to: to,
@@ -72,11 +75,13 @@ class VouchersApi {
   Future<VouchersListPage> listProviderVouchers({
     required String providerId,
     String? q,
+    String? type,
     int page = 1,
     int perPage = 50,
   }) => _list(
     '/v1/providers/$providerId/vouchers',
     q: q,
+    type: type,
     page: page,
     perPage: perPage,
   );
@@ -84,6 +89,7 @@ class VouchersApi {
   Future<VouchersListPage> _list(
     String path, {
     String? q,
+    String? type,
     String? itemId,
     String? from,
     String? to,
@@ -96,6 +102,7 @@ class VouchersApi {
         path,
         queryParameters: {
           if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+          if (type != null && type.isNotEmpty) 'type': type,
           if (itemId != null && itemId.isNotEmpty) 'item_id': itemId,
           if (from != null && from.isNotEmpty) 'from': from,
           if (to != null && to.isNotEmpty) 'to': to,
@@ -153,8 +160,10 @@ class VouchersApi {
     String? itemId,
     String? providerId,
     String? expenseClassification,
+    String? originalVoucherId,
   }) {
     return _guard(() async {
+      final spendShape = type == 'spend' || type == 'spend_return';
       final body = <String, dynamic>{
         'client_id': clientId,
         'type': type,
@@ -163,7 +172,9 @@ class VouchersApi {
         'payment_method': method,
         if (description != null && description.isNotEmpty)
           'description': description,
-        if (type == 'spend') ...{
+        if (originalVoucherId != null && originalVoucherId.isNotEmpty)
+          'original_voucher_id': originalVoucherId,
+        if (spendShape) ...{
           'item_id': itemId,
           'expense_classification': expenseClassification,
           'provider_id': ?providerId,
@@ -192,6 +203,8 @@ class VouchersApi {
     String? providerId,
     String? expenseClassification,
     bool clearProvider = false,
+    String? originalVoucherId,
+    bool clearOriginalVoucher = false,
   }) {
     return _guard(() async {
       final body = <String, dynamic>{
@@ -203,6 +216,11 @@ class VouchersApi {
         'item_id': ?itemId,
         'expense_classification': ?expenseClassification,
       };
+      if (clearOriginalVoucher) {
+        body['original_voucher_id'] = null;
+      } else if (originalVoucherId != null) {
+        body['original_voucher_id'] = originalVoucherId;
+      }
       if (clearProvider) {
         body['provider_id'] = null;
       } else if (providerId != null) {

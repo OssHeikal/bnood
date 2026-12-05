@@ -1,3 +1,5 @@
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
+
 class VoucherDraft {
   const VoucherDraft({
     this.clientId,
@@ -18,6 +20,10 @@ class VoucherDraft {
     this.editingTransactionId,
     this.receiptImagePath,
     this.providerLinkedToClient,
+    this.originalVoucherId,
+    this.originalVoucherLabel,
+    this.maxReturnAmountMinor,
+    this.originalVoucherDate,
   });
 
   final String? clientId;
@@ -40,6 +46,14 @@ class VoucherDraft {
 
   /// After picking a spend payee: whether client already has an agreement with that provider.
   final bool? providerLinkedToClient;
+  final String? originalVoucherId;
+  final String? originalVoucherLabel;
+  final int? maxReturnAmountMinor;
+  final DateTime? originalVoucherDate;
+
+  bool get isReturnKind => AppVoucherTypes.isReturn(kind);
+
+  bool get usesSpendFields => AppVoucherTypes.usesSpendEntryFields(kind);
 
   VoucherDraft copyWith({
     String? clientId,
@@ -60,10 +74,15 @@ class VoucherDraft {
     String? editingTransactionId,
     String? receiptImagePath,
     bool? providerLinkedToClient,
+    String? originalVoucherId,
+    String? originalVoucherLabel,
+    int? maxReturnAmountMinor,
+    DateTime? originalVoucherDate,
     bool clearCraftsman = false,
     bool clearSupplier = false,
     bool clearItem = false,
     bool clearProviderLink = false,
+    bool clearOriginalLink = false,
   }) {
     return VoucherDraft(
       clientId: clientId ?? this.clientId,
@@ -90,6 +109,18 @@ class VoucherDraft {
       providerLinkedToClient: clearProviderLink
           ? null
           : (providerLinkedToClient ?? this.providerLinkedToClient),
+      originalVoucherId: clearOriginalLink
+          ? null
+          : (originalVoucherId ?? this.originalVoucherId),
+      originalVoucherLabel: clearOriginalLink
+          ? null
+          : (originalVoucherLabel ?? this.originalVoucherLabel),
+      maxReturnAmountMinor: clearOriginalLink
+          ? null
+          : (maxReturnAmountMinor ?? this.maxReturnAmountMinor),
+      originalVoucherDate: clearOriginalLink
+          ? null
+          : (originalVoucherDate ?? this.originalVoucherDate),
     );
   }
 
