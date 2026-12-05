@@ -8,13 +8,19 @@ import '../../../../core/domain/validation/egypt_mobile_phone_validation.dart';
 import 'package:bnood/features/providers/data/app_provider_record.dart';
 import 'package:bnood/features/providers/data/providers_error_handler.dart';
 import 'package:bnood/features/providers/data/providers_riverpod.dart';
+import '../../../../core/app_state/dashboard_mutation_refresh.dart';
 import '../../../../core/shared/pagination/paging_refresh.dart';
+import 'package:bnood/features/providers/presentation/providers/provider_detail_provider.dart';
 import '../../../../core/ui/widgets/app_decision.dart';
 import '../../../../core/ui/widgets/app_toaster.dart';
 import '../../../../core/ui/widgets/toast/app_tone.dart';
 
-void refreshAfterProviderMutation(WidgetRef ref) {
+void refreshAfterProviderMutation(WidgetRef ref, {String? providerId}) {
+  refreshHomeDashboardSummaries(ref);
   bumpPagingListRefresh(ref, PagingListIds.providers);
+  if (providerId != null) {
+    ref.invalidate(providerDetailProvider(providerId));
+  }
 }
 
 Future<AppProvider?> saveProviderCreate({
@@ -31,7 +37,7 @@ Future<AppProvider?> saveProviderCreate({
       type: type,
       phone: egyptMobileForApi(phone),
     );
-    refreshAfterProviderMutation(ref);
+    refreshAfterProviderMutation(ref, providerId: provider.id);
     return provider;
   } on AuthApiException catch (e) {
     if (!context.mounted) return null;
@@ -67,7 +73,7 @@ Future<AppProvider?> saveProviderUpdate({
       phone: clearPhone ? null : normalized,
       clearPhone: clearPhone,
     );
-    refreshAfterProviderMutation(ref);
+    refreshAfterProviderMutation(ref, providerId: provider.id);
     return provider;
   } on AuthApiException catch (e) {
     if (!context.mounted) return null;
@@ -106,7 +112,10 @@ Future<bool> confirmDeleteProvider(
   final repo = ref.read(appProvidersRepositoryProvider);
   try {
     await repo.deleteProvider(providerId);
-    refreshAfterProviderMutation(ref);
+    refreshAfterProviderMutation(ref, providerId: providerId);
+    if (context.mounted) {
+      AppToaster.show(l10n.toastProviderDeleted, kind: ToastKind.success);
+    }
     return true;
   } on AuthApiException catch (e) {
     if (!context.mounted) return false;

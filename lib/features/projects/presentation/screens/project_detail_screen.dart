@@ -32,6 +32,7 @@ import 'package:bnood/features/clients/presentation/widgets/client_detail_item_r
 import 'package:bnood/features/clients/presentation/widgets/client_detail_loading_skeleton.dart';
 import 'package:bnood/features/clients/presentation/widgets/interactive_movement_card.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_stat_grid.dart';
+import 'package:bnood/features/projects/presentation/actions/project_mutation_actions.dart';
 import 'project_detail_phone_layout.dart';
 import 'project_detail_tab_footer.dart';
 
@@ -240,8 +241,23 @@ class _ProjectDetailBody extends ConsumerWidget {
           if (!showMoney || data.onlineIdentityOnly) return;
           context.push('/clients/$clientId/statement');
         },
-        onArchive: () {},
-        onDelete: data.onlineIdentityOnly ? () {} : null,
+        splitManagementRow: canManageProject,
+        onArchive: () => confirmArchiveProject(
+          context: context,
+          ref: ref,
+          projectId: data.project.id,
+          clientId: clientId,
+          projectName: data.project.name,
+        ),
+        onDelete: canManageProject
+            ? () => confirmDeleteProject(
+                context: context,
+                ref: ref,
+                projectId: data.project.id,
+                clientId: clientId,
+                projectName: data.project.name,
+              )
+            : null,
       ),
       if (!data.onlineIdentityOnly) ...[
         AppSize.spaceXL.gap,

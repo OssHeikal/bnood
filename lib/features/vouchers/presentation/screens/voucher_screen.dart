@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/ui/layout/app_form_route_canvas.dart';
+import '../../../../core/ui/widgets/sheet_keyboard_back_scope.dart';
 import '../../../../core/ui/widgets/app_decision.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
 import '../../../../core/ui/widgets/toast/app_tone.dart';
@@ -33,6 +34,10 @@ class VoucherScreen extends ConsumerWidget {
           canPop: false,
           onPopInvokedWithResult: (didPop, result) async {
             if (didPop) return;
+            if (SheetKeyboardBackScope.shouldDeferPopForKeyboard(context)) {
+              FocusManager.instance.primaryFocus?.unfocus();
+              return;
+            }
             await _handleBack(context, ref);
           },
           child: Scaffold(

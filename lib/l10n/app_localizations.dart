@@ -968,6 +968,54 @@ abstract class AppLocalizations {
   /// **'Archive {name}? This is one-way — archived clients stay read-only.'**
   String archiveClientDescription(String name);
 
+  /// No description provided for @archiveProjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive project?'**
+  String get archiveProjectTitle;
+
+  /// No description provided for @archiveProjectDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive {name}? The project becomes read-only and drops off active totals.'**
+  String archiveProjectDescription(String name);
+
+  /// No description provided for @toastProjectArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Project archived.'**
+  String get toastProjectArchived;
+
+  /// No description provided for @projectDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete project?'**
+  String get projectDeleteTitle;
+
+  /// No description provided for @projectDeleteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? All vouchers for this project will be permanently deleted.'**
+  String projectDeleteDescription(String name);
+
+  /// No description provided for @toastProjectDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Project deleted.'**
+  String get toastProjectDeleted;
+
+  /// No description provided for @projectDeleteOfficeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Project delete needs the mobile archive API route on the server.'**
+  String get projectDeleteOfficeOnly;
+
+  /// No description provided for @toastProviderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from directory.'**
+  String get toastProviderDeleted;
+
   /// No description provided for @clientsSearchHint.
   ///
   /// In en, this message translates to:

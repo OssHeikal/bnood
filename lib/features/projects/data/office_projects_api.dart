@@ -117,4 +117,24 @@ class OfficeProjectsApi {
       );
     });
   }
+
+  Future<void> archiveProject(String projectId) {
+    return _guard(() async {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '$_prefix/$projectId/archive',
+        options: Options(extra: _authenticatedExtra),
+      );
+      ApiResponseParser.expectSuccess(response);
+    });
+  }
+
+  Future<void> deleteProject(String projectId) {
+    return _guard(() async {
+      final response = await _dio.delete<Map<String, dynamic>>(
+        '$_prefix/$projectId',
+        options: Options(extra: _authenticatedExtra),
+      );
+      ApiResponseParser.expectSuccess(response);
+    });
+  }
 }

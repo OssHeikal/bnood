@@ -7,12 +7,14 @@ import '../../../../core/network/api/auth_api_exception.dart';
 import 'package:bnood/features/items/data/item_api_record.dart';
 import 'package:bnood/features/items/data/items_error_handler.dart';
 import 'package:bnood/features/items/data/items_providers.dart';
+import '../../../../core/app_state/dashboard_mutation_refresh.dart';
 import '../../../../core/shared/pagination/paging_refresh.dart';
 import '../../../../core/ui/widgets/app_decision.dart';
 import '../../../../core/ui/widgets/app_toaster.dart';
 import '../../../../core/ui/widgets/toast/app_tone.dart';
 
 void refreshAfterItemMutation(WidgetRef ref) {
+  refreshHomeDashboardSummaries(ref);
   bumpPagingListRefresh(ref, PagingListIds.items);
   ref.invalidate(itemIconsCatalogProvider);
   ref.invalidate(itemsCatalogByIdProvider);

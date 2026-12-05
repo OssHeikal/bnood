@@ -490,6 +490,8 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
             return EntityPickerLoadedBundle(
               entries: craftsmen.map((c) => (c.id, c.name)).toList(),
               searchKeys: craftsmen.map((c) => '').toList(),
+              emptyTitle: l10n.providersEmptyCraftsmenTitle,
+              emptyDescription: l10n.providersEmptyDescription,
               tileBuilder: (ctx, id, selected, onSelect, showDivider) {
                 final c = craftsmen.firstWhere((e) => e.id == id);
                 final localeCode = Localizations.localeOf(ctx).languageCode;
@@ -860,6 +862,13 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    ref.listen(voucherDraftProvider, (previous, next) {
+      if (next.clientId != null &&
+          next.projectId != null &&
+          _clientPickerError != null) {
+        setState(() => _clientPickerError = null);
+      }
+    });
     final draft = ref.watch(voucherDraftProvider);
     final isSpend = draft.kind == 'spend';
     final isEditing = draft.editingTransactionId != null;

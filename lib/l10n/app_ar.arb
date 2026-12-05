@@ -171,6 +171,24 @@
       "name": { "type": "String" }
     }
   },
+  "archiveProjectTitle": "أرشفة المشروع؟",
+  "archiveProjectDescription": "أرشفة {name}؟ المشروع للقراءة فقط ومش هيظهر في إجماليات النشطين.",
+  "@archiveProjectDescription": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "toastProjectArchived": "اتأرشف المشروع.",
+  "projectDeleteTitle": "حذف المشروع؟",
+  "projectDeleteDescription": "حذف {name}؟ كل السندات بتاعة المشروع هتتمسح نهائيًا.",
+  "@projectDeleteDescription": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "toastProjectDeleted": "اتمسح المشروع.",
+  "projectDeleteOfficeOnly": "حذف المشروع محتاج مسار API من السيرفر.",
+  "toastProviderDeleted": "اتشال من الدليل.",
   "clientsSearchHint": "ابحث بالاسم أو الهاتف",
   "amountUnavailable": "—",
   "clientDuplicateNameTitle": "اسم عميل مكرر",

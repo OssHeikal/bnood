@@ -71,6 +71,20 @@ class ProjectsRepository {
       total: result.total,
     );
   }
+
+  Future<void> archiveProject(String projectId) {
+    if (!isOfficeScope()) {
+      throw UnsupportedError('Project archive requires office context');
+    }
+    return officeProjectsApi.archiveProject(projectId);
+  }
+
+  Future<void> deleteProject(String projectId) {
+    if (!isOfficeScope()) {
+      throw UnsupportedError('Project delete requires office context');
+    }
+    return officeProjectsApi.deleteProject(projectId);
+  }
 }
 
 final officeProjectsApiProvider = Provider<OfficeProjectsApi>((ref) {

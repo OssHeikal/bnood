@@ -8,6 +8,7 @@ import '../../../../core/services/config/theme/app_size.dart';
 import '../../../../core/ui/widgets/app_modal_sheet.dart';
 import 'package:bnood/features/providers/data/agreements_riverpod.dart';
 import '../../../../core/domain/money/money_format.dart';
+import '../../../../core/ui/widgets/text_field/app_input_formatters.dart';
 import '../../../../core/domain/money/remote_money_format.dart';
 import 'package:bnood/features/providers/presentation/providers/provider_detail_provider.dart';
 import '../../../../core/ui/widgets/buttons/app_button.dart';
@@ -147,9 +148,13 @@ class _CraftsmanAgreementAmountPageState
     _amountFieldInitialized = true;
     final initial = widget.initialAmountPiastres;
     if (initial == null) return;
-    _amount.text = _useRemoteMoneyScale
+    final raw = _useRemoteMoneyScale
         ? RemoteMoneyFormat.majorInputTextFromMinor(initial)
         : (initial / 100).toString();
+    _amount.text = ThousandsGroupingFormatter.formatDisplay(
+      raw,
+      allowDecimal: true,
+    );
   }
 
   @override

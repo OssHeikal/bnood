@@ -85,10 +85,11 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> {
   }
 
   Widget _emptyFallback(
-    BuildContext context,
+    BuildContext ctx,
     ClientListArchiveFilter filter, {
     required bool mutationsEnabled,
   }) {
+    final context = ctx;
     final l10n = AppLocalizations.of(context);
     final empty = switch (filter) {
       ClientListArchiveFilter.archived => (
@@ -115,7 +116,8 @@ class _ClientsListScreenState extends ConsumerState<ClientsListScreen> {
         if (empty.showAdd)
           AppFallbackAction(
             label: l10n.addClient,
-            onPressed: mutationsEnabled ? () => _addClient(context, ref) : null,
+            onPressed:
+                mutationsEnabled ? () => _addClient(ctx, ref) : null,
             role: AppFallbackActionRole.primary,
           ),
       ],

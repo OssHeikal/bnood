@@ -22,6 +22,7 @@ class ClientDetailActionGrid extends StatelessWidget {
     this.statementEnabled,
     this.onlineIdentityOnly = false,
     this.onDelete,
+    this.splitManagementRow = false,
   });
 
   final VoidCallback onReceive;
@@ -33,6 +34,7 @@ class ClientDetailActionGrid extends StatelessWidget {
   final bool mutationsEnabled;
   final bool? statementEnabled;
   final bool onlineIdentityOnly;
+  final bool splitManagementRow;
 
   bool get _statementEnabled => statementEnabled ?? mutationsEnabled;
 
@@ -68,6 +70,82 @@ class ClientDetailActionGrid extends StatelessWidget {
                 enabled: true,
               ),
             ),
+        ],
+      );
+    }
+    if (splitManagementRow && !isArchived) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _ActionTile(
+                  key: const Key('client_detail_action_receive'),
+                  label: l10n.receive,
+                  tint: colors.receive,
+                  tintBg: colors.successBg,
+                  icon: Assets.icons.arrowDownLeftCircleOutline,
+                  onPressed: onReceive,
+                  enabled: mutationsEnabled,
+                ),
+              ),
+              AppSize.spaceSM.gap,
+              Expanded(
+                child: _ActionTile(
+                  key: const Key('client_detail_action_spend'),
+                  label: l10n.spend,
+                  tint: colors.spend,
+                  tintBg: colors.errorBg,
+                  icon: Assets.icons.arrowUpRightCircleOutline,
+                  onPressed: onSpend,
+                  enabled: mutationsEnabled,
+                ),
+              ),
+              AppSize.spaceSM.gap,
+              Expanded(
+                child: _ActionTile(
+                  key: const Key('client_detail_action_statement'),
+                  label: l10n.statement,
+                  tint: colors.primary,
+                  tintBg: colors.accentTeal.tint,
+                  icon: Assets.icons.documentAttachmentOutline,
+                  onPressed: onStatement,
+                  enabled: _statementEnabled,
+                ),
+              ),
+            ],
+          ),
+          AppSize.spaceSM.gap,
+          Row(
+            children: [
+              Expanded(
+                child: _ActionTile(
+                  key: const Key('client_detail_action_archive'),
+                  label: l10n.archive,
+                  tint: colors.onSurfaceMuted,
+                  tintBg: colors.surfaceSunken,
+                  icon: Assets.icons.archiveRestoreOutline,
+                  onPressed: onArchive,
+                  enabled: mutationsEnabled,
+                ),
+              ),
+              if (onDelete != null) ...[
+                AppSize.spaceSM.gap,
+                Expanded(
+                  child: _ActionTile(
+                    key: const Key('client_detail_action_delete'),
+                    label: l10n.delete,
+                    tint: colors.spend,
+                    tintBg: colors.errorBg,
+                    icon: Assets.icons.deleteSquareOutline,
+                    onPressed: onDelete!,
+                    enabled: mutationsEnabled,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ],
       );
     }

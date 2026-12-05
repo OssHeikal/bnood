@@ -6,7 +6,7 @@ class SheetKeyboardBackScope extends StatelessWidget {
 
   final Widget child;
 
-  static bool _fieldHasPrimaryFocus() {
+  static bool fieldHasPrimaryFocus() {
     final focus = FocusManager.instance.primaryFocus;
     if (focus == null || !focus.hasFocus) return false;
     final ctx = focus.context;
@@ -14,18 +14,23 @@ class SheetKeyboardBackScope extends StatelessWidget {
     return ctx.findAncestorWidgetOfExactType<EditableText>() != null;
   }
 
-  static bool _keyboardOpen(BuildContext context) {
+  static bool keyboardOpen(BuildContext context) {
     return MediaQuery.viewInsetsOf(context).bottom > 0;
+  }
+
+  /// When true, system back should unfocus only (do not pop the route/sheet).
+  static bool shouldDeferPopForKeyboard(BuildContext context) {
+    return keyboardOpen(context) && fieldHasPrimaryFocus();
   }
 
   @override
   Widget build(BuildContext context) {
-    final keyboardOpen = _keyboardOpen(context);
+    final deferPop = shouldDeferPopForKeyboard(context);
     return PopScope(
-      canPop: !(keyboardOpen && _fieldHasPrimaryFocus()),
+      canPop: !deferPop,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (_keyboardOpen(context) && _fieldHasPrimaryFocus()) {
+        if (shouldDeferPopForKeyboard(context)) {
           FocusManager.instance.primaryFocus?.unfocus();
         }
       },

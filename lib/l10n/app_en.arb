@@ -171,6 +171,24 @@
       "name": { "type": "String" }
     }
   },
+  "archiveProjectTitle": "Archive project?",
+  "archiveProjectDescription": "Archive {name}? The project becomes read-only and drops off active totals.",
+  "@archiveProjectDescription": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "toastProjectArchived": "Project archived.",
+  "projectDeleteTitle": "Delete project?",
+  "projectDeleteDescription": "Delete {name}? All vouchers for this project will be permanently deleted.",
+  "@projectDeleteDescription": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "toastProjectDeleted": "Project deleted.",
+  "projectDeleteOfficeOnly": "Project delete needs the mobile archive API route on the server.",
+  "toastProviderDeleted": "Removed from directory.",
   "clientsSearchHint": "Search by name or phone",
   "amountUnavailable": "—",
   "clientDuplicateNameTitle": "Same client name",

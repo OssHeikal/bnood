@@ -481,6 +481,35 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get archiveProjectTitle => 'أرشفة المشروع؟';
+
+  @override
+  String archiveProjectDescription(String name) {
+    return 'أرشفة $name؟ المشروع للقراءة فقط ومش هيظهر في إجماليات النشطين.';
+  }
+
+  @override
+  String get toastProjectArchived => 'اتأرشف المشروع.';
+
+  @override
+  String get projectDeleteTitle => 'حذف المشروع؟';
+
+  @override
+  String projectDeleteDescription(String name) {
+    return 'حذف $name؟ كل السندات بتاعة المشروع هتتمسح نهائيًا.';
+  }
+
+  @override
+  String get toastProjectDeleted => 'اتمسح المشروع.';
+
+  @override
+  String get projectDeleteOfficeOnly =>
+      'حذف المشروع محتاج مسار API من السيرفر.';
+
+  @override
+  String get toastProviderDeleted => 'اتشال من الدليل.';
+
+  @override
   String get clientsSearchHint => 'ابحث بالاسم أو الهاتف';
 
   @override

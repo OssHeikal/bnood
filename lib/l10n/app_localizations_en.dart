@@ -480,6 +480,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get archiveProjectTitle => 'Archive project?';
+
+  @override
+  String archiveProjectDescription(String name) {
+    return 'Archive $name? The project becomes read-only and drops off active totals.';
+  }
+
+  @override
+  String get toastProjectArchived => 'Project archived.';
+
+  @override
+  String get projectDeleteTitle => 'Delete project?';
+
+  @override
+  String projectDeleteDescription(String name) {
+    return 'Delete $name? All vouchers for this project will be permanently deleted.';
+  }
+
+  @override
+  String get toastProjectDeleted => 'Project deleted.';
+
+  @override
+  String get projectDeleteOfficeOnly =>
+      'Project delete needs the mobile archive API route on the server.';
+
+  @override
+  String get toastProviderDeleted => 'Removed from directory.';
+
+  @override
   String get clientsSearchHint => 'Search by name or phone';
 
   @override
