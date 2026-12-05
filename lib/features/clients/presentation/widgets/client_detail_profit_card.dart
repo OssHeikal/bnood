@@ -57,7 +57,7 @@ class ClientDetailProfitCard extends StatelessWidget {
                     ),
                     AppSize.spaceXS.gap,
                     Text(
-                      '$percentCaption · ${l10n.engineerFeeInternalOnly}',
+                      percentCaption,
                       style: text.caption.copyWith(
                         color: colors.onSurfaceMuted,
                       ),
