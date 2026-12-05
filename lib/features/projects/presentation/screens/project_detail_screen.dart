@@ -282,7 +282,6 @@ class _ProjectDetailBody extends ConsumerWidget {
           if (!showMoney || data.onlineIdentityOnly) return;
           context.push('/clients/$clientId/statement');
         },
-        fullWidthArchiveRow: canManageProject,
         onArchive: () => confirmArchiveProject(
           context: context,
           ref: ref,

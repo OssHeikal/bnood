@@ -254,8 +254,73 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byKey(const Key('project_detail_overflow')), findsOneWidget);
-    expect(find.byKey(const Key('client_detail_action_archive')), findsOneWidget);
     expect(find.byKey(const Key('client_detail_action_delete')), findsNothing);
+
+    final gridRow = find.ancestor(
+      of: find.byKey(const Key('client_detail_action_receive')),
+      matching: find.byType(Row),
+    );
+    expect(gridRow, findsOneWidget);
+  });
+
+  testWidgets('action grid shows four tiles in one row on narrow AR phone', (
+    tester,
+  ) async {
+    final snap = _sampleSnapshot();
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          officeAccountPermissionsProvider.overrideWithValue(
+            OfficeAccountPermissions.office(
+              const OfficeMembership(
+                id: 'o1',
+                name: 'Office',
+                readOnly: false,
+                permissionKeys: [
+                  OfficePermissionKeys.projectsManage,
+                  OfficePermissionKeys.clientMoney,
+                  OfficePermissionKeys.voucherCreate,
+                ],
+              ),
+            ),
+          ),
+          projectDetailProvider.overrideWith(() => _StubDetailNotifier(snap)),
+        ],
+        child: MaterialApp(
+          theme: AppFoundationTheme.light(),
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HomeFoundationScope(
+            child: const ProjectDetailScreen(clientId: 'c1', projectId: 'p1'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    const actionKeys = [
+      Key('client_detail_action_receive'),
+      Key('client_detail_action_spend'),
+      Key('client_detail_action_statement'),
+      Key('client_detail_action_archive'),
+    ];
+    final gridRow = find.ancestor(
+      of: find.byKey(actionKeys.first),
+      matching: find.byType(Row),
+    );
+    expect(gridRow, findsOneWidget);
+    for (final key in actionKeys) {
+      expect(
+        find.descendant(of: gridRow, matching: find.byKey(key)),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
   });
 }
 
