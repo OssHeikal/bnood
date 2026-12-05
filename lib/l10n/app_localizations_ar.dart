@@ -385,7 +385,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsappInvalidPhone => 'رقم الهاتف ده مش صالح لفتح واتساب';
 
   @override
-  String get engineerFee => 'نسبة الربح (معلومات)';
+  String get engineerFee => 'نسبة الإشراف (معلومات)';
 
   @override
   String get paid => 'مدفوع';
@@ -447,17 +447,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get engineerFeeUndefined => 'غير محدد';
 
   @override
-  String get engineerFeeSheetTitle => 'نسبة الربح';
+  String get engineerFeeSheetTitle => 'نسبة الإشراف';
 
   @override
-  String get engineerFeePercentFieldLabel => 'نسبة الربح';
+  String get engineerFeePercentFieldLabel => 'نسبة الإشراف';
 
   @override
   String get engineerFeePercentPlaceholder => 'غير محددة';
 
   @override
   String get engineerFeeSheetCaption =>
-      'نسبة إشراف داخلية فقط؛ لا يُخصم من العهدة ولا ينشئ مستحقات على العميل، ولا يظهر في كشف حسابه أو ملف PDF. اترك النسبة فارغة لإلغاء الاحتساب.';
+      'تُحسب من إجمالي المصروف لمتابعتك فقط، ولا تُخصم من العهدة ولا تظهر للعميل في كشف الحساب أو ملف PDF. اتركها فارغة لإيقاف الاحتساب.';
 
   @override
   String get engineerFeePercentInvalid =>
