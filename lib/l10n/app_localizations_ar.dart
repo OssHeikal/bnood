@@ -724,6 +724,69 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voucherSaveSpend => 'حفظ الصرف';
 
   @override
+  String get voucherReturnTab => 'مرتجع';
+
+  @override
+  String get voucherReturnBadge => 'مرتجع';
+
+  @override
+  String get movementsTypeFilterAll => 'الكل';
+
+  @override
+  String get voucherSpendReturnOption => 'مرتجع من مورد/صنايعي';
+
+  @override
+  String get voucherClientRefundOption => 'رد للعميل';
+
+  @override
+  String get voucherPartialSpendReturn => 'إرجاع جزء';
+
+  @override
+  String get voucherPartialClientRefund => 'رد للعميل';
+
+  @override
+  String get voucherRegisterReturn => 'تسجيل مرتجع';
+
+  @override
+  String get voucherSpendReturnTitle => 'مرتجع صرف';
+
+  @override
+  String get voucherClientRefundTitle => 'رد للعميل';
+
+  @override
+  String get voucherSaveSpendReturn => 'حفظ المرتجع';
+
+  @override
+  String get voucherSaveClientRefund => 'حفظ الرد';
+
+  @override
+  String get voucherSpendReturnMovementTitle => 'مرتجع صرف';
+
+  @override
+  String get voucherClientRefundMovementTitle => 'رد للعميل';
+
+  @override
+  String voucherReturnMaxAmountHint(String amount) {
+    return 'الحد الأقصى للإرجاع: $amount';
+  }
+
+  @override
+  String get voucherLinkOriginalOptional => 'ربط بسند أصلي (اختياري)';
+
+  @override
+  String get voucherLinkedOriginalLabel => 'السند المرتبط';
+
+  @override
+  String get voucherSelectOriginalVoucher => 'اختر السند الأصلي';
+
+  @override
+  String get voucherNoOriginalVouchers => 'لا توجد سندات مطابقة للربط';
+
+  @override
+  String get voucherReturnAmountExceedsMax =>
+      'المبلغ يتجاوز الحد المسموح للإرجاع';
+
+  @override
   String get expenseCategory => 'تصنيف المصروف';
 
   @override

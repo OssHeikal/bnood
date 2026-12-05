@@ -8,12 +8,13 @@ import '../../../../core/services/config/theme/app_colors.dart';
 import '../../../../core/services/config/theme/app_shape.dart';
 import '../../../../core/services/config/theme/app_size.dart';
 import '../../../../core/domain/formatting/display_digits.dart';
-import '../../../../core/ui/resources/gen/assets.gen.dart';
 import '../../../../core/domain/money/remote_money_units.dart';
 import '../../../../core/ui/widgets/app_amount.dart';
 import '../../../../app/widgets/shell_nav_icon.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:bnood/features/clients/presentation/models/client_detail_snapshot.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
+import 'package:bnood/features/vouchers/presentation/models/voucher_movement_presentation.dart';
 
 /// Subtitle semantics for [ClientMovementCard].
 enum ClientMovementCardContext {
@@ -60,16 +61,17 @@ class ClientMovementCard extends StatelessWidget {
     final colors = context.colors;
     final text = context.text;
     final t = line.transaction;
-    final isReceive = t.kind == 'receive';
-    final tint = isReceive ? colors.receive : colors.spend;
-    final tintBg = isReceive ? colors.successBg : colors.errorBg;
-    final icon = isReceive
-        ? Assets.icons.arrowDownLeftCircleOutline
-        : Assets.icons.arrowUpRightCircleOutline;
+    final presentation = VoucherMovementPresentation.forKind(t.kind);
+    final tint = presentation.tintColor(colors);
+    final tintBg = presentation.tintBackground(colors);
+    final icon = presentation.icon;
 
-    final title = isReceive
-        ? l10n.clientReceiveMovementDetail
-        : (line.itemName ?? l10n.clientDetailUnspecifiedItem);
+    final title = switch (t.kind) {
+      AppVoucherTypes.receive => l10n.clientReceiveMovementDetail,
+      AppVoucherTypes.clientRefund => l10n.voucherClientRefundMovementTitle,
+      AppVoucherTypes.spendReturn => line.itemName ?? l10n.voucherSpendReturnMovementTitle,
+      _ => line.itemName ?? l10n.clientDetailUnspecifiedItem,
+    };
     final String? subtitle;
     final String? subtitleClientId;
     if (contextMode == ClientMovementCardContext.partyDetail) {
@@ -92,7 +94,13 @@ class ClientMovementCard extends StatelessWidget {
     final methodLabel = t.method == 'transfer' ? l10n.transfer : l10n.cash;
 
     final badges = <_BadgeSpec>[
-      if (!isReceive && t.expenseType != null)
+      if (presentation.isReturn)
+        _BadgeSpec(
+          label: l10n.voucherReturnBadge,
+          color: colors.primaryDark,
+          bg: colors.primaryTint,
+        ),
+      if (AppVoucherTypes.usesSpendEntryFields(t.kind) && t.expenseType != null)
         _BadgeSpec(
           label: t.expenseType == 'labor' ? l10n.labor : l10n.materials,
           color: colors.onSurfaceMuted,
@@ -171,9 +179,7 @@ class ClientMovementCard extends StatelessWidget {
                         alignment: AlignmentDirectional.centerEnd,
                         child: AppAmount(
                           piastres: t.amountPiastres,
-                          role: isReceive
-                              ? AppAmountRole.receive
-                              : AppAmountRole.spend,
+                          role: presentation.amountRole,
                           size: AppAmountSize.medium,
                           localeCode: localeCode,
                           minorPerMajor: line.usesRemoteMinorUnits

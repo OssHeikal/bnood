@@ -36,6 +36,12 @@ Future<RemoteVoucherSaveResult> saveRemoteVoucher({
   final clientId = draft.clientId!;
   try {
     final AppVoucher voucher;
+    final spendShape = draft.usesSpendFields;
+    final providerId = spendShape
+        ? (draft.expenseType == 'labor'
+              ? draft.craftsmanId
+              : draft.supplierId)
+        : null;
     if (draft.editingTransactionId != null) {
       voucher = await repo.patchVoucher(
         id: draft.editingTransactionId!,
@@ -44,17 +50,16 @@ Future<RemoteVoucherSaveResult> saveRemoteVoucher({
         method: draft.method,
         description: description.isEmpty ? null : description,
         clearDescription: description.isEmpty,
-        itemId: draft.kind == 'spend' ? draft.itemId : null,
-        providerId: draft.kind == 'spend'
-            ? (draft.expenseType == 'labor'
-                  ? draft.craftsmanId
-                  : draft.supplierId)
-            : null,
-        expenseClassification: draft.kind == 'spend' ? draft.expenseType : null,
+        itemId: spendShape ? draft.itemId : null,
+        providerId: providerId,
+        expenseClassification: spendShape ? draft.expenseType : null,
         clearProvider:
-            draft.kind == 'spend' &&
+            spendShape &&
             draft.expenseType == 'materials' &&
             draft.supplierId == null,
+        originalVoucherId: draft.originalVoucherId,
+        clearOriginalVoucher:
+            draft.isReturnKind && draft.originalVoucherId == null,
       );
     } else {
       voucher = await repo.createVoucher(
@@ -64,13 +69,10 @@ Future<RemoteVoucherSaveResult> saveRemoteVoucher({
         voucherDate: voucherDate,
         method: draft.method,
         description: description.isEmpty ? null : description,
-        itemId: draft.kind == 'spend' ? draft.itemId : null,
-        providerId: draft.kind == 'spend'
-            ? (draft.expenseType == 'labor'
-                  ? draft.craftsmanId
-                  : draft.supplierId)
-            : null,
-        expenseClassification: draft.kind == 'spend' ? draft.expenseType : null,
+        itemId: spendShape ? draft.itemId : null,
+        providerId: providerId,
+        expenseClassification: spendShape ? draft.expenseType : null,
+        originalVoucherId: draft.originalVoucherId,
       );
     }
 

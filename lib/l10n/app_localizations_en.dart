@@ -727,6 +727,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voucherSaveSpend => 'Save spend';
 
   @override
+  String get voucherReturnTab => 'Return';
+
+  @override
+  String get voucherReturnBadge => 'Return';
+
+  @override
+  String get movementsTypeFilterAll => 'All';
+
+  @override
+  String get voucherSpendReturnOption => 'Supplier/craftsman return';
+
+  @override
+  String get voucherClientRefundOption => 'Refund to client';
+
+  @override
+  String get voucherPartialSpendReturn => 'Partial return';
+
+  @override
+  String get voucherPartialClientRefund => 'Refund to client';
+
+  @override
+  String get voucherRegisterReturn => 'Record return';
+
+  @override
+  String get voucherSpendReturnTitle => 'Spend return';
+
+  @override
+  String get voucherClientRefundTitle => 'Client refund';
+
+  @override
+  String get voucherSaveSpendReturn => 'Save return';
+
+  @override
+  String get voucherSaveClientRefund => 'Save refund';
+
+  @override
+  String get voucherSpendReturnMovementTitle => 'Spend return';
+
+  @override
+  String get voucherClientRefundMovementTitle => 'Client refund';
+
+  @override
+  String voucherReturnMaxAmountHint(String amount) {
+    return 'Maximum return: $amount';
+  }
+
+  @override
+  String get voucherLinkOriginalOptional =>
+      'Link to original voucher (optional)';
+
+  @override
+  String get voucherLinkedOriginalLabel => 'Linked voucher';
+
+  @override
+  String get voucherSelectOriginalVoucher => 'Select original voucher';
+
+  @override
+  String get voucherNoOriginalVouchers => 'No matching vouchers to link';
+
+  @override
+  String get voucherReturnAmountExceedsMax =>
+      'Amount exceeds the maximum returnable';
+
+  @override
   String get expenseCategory => 'Expense category';
 
   @override

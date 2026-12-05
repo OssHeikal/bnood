@@ -23,7 +23,8 @@ class ClientMovementsQuery {
         other.filters.itemId == filters.itemId &&
         other.filters.sort == filters.sort &&
         other.filters.from == filters.from &&
-        other.filters.to == filters.to;
+        other.filters.to == filters.to &&
+        other.filters.typeFilter == filters.typeFilter;
   }
 
   @override
@@ -34,6 +35,7 @@ class ClientMovementsQuery {
     filters.sort,
     filters.from,
     filters.to,
+    filters.typeFilter,
   );
 }
 
@@ -49,6 +51,7 @@ final clientMovementsPageFetcherProvider =
             .listClientVouchers(
               clientId: query.clientId,
               q: f.searchQuery.trim().isEmpty ? null : f.searchQuery.trim(),
+              type: f.typeFilter.queryParam,
               itemId: f.itemId,
               from: ClientMovementsFilters.formatApiDate(f.from),
               to: ClientMovementsFilters.formatApiDate(f.to),

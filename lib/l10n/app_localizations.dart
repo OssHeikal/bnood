@@ -1412,6 +1412,126 @@ abstract class AppLocalizations {
   /// **'Save spend'**
   String get voucherSaveSpend;
 
+  /// No description provided for @voucherReturnTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get voucherReturnTab;
+
+  /// No description provided for @voucherReturnBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get voucherReturnBadge;
+
+  /// No description provided for @movementsTypeFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get movementsTypeFilterAll;
+
+  /// No description provided for @voucherSpendReturnOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier/craftsman return'**
+  String get voucherSpendReturnOption;
+
+  /// No description provided for @voucherClientRefundOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund to client'**
+  String get voucherClientRefundOption;
+
+  /// No description provided for @voucherPartialSpendReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial return'**
+  String get voucherPartialSpendReturn;
+
+  /// No description provided for @voucherPartialClientRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund to client'**
+  String get voucherPartialClientRefund;
+
+  /// No description provided for @voucherRegisterReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Record return'**
+  String get voucherRegisterReturn;
+
+  /// No description provided for @voucherSpendReturnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend return'**
+  String get voucherSpendReturnTitle;
+
+  /// No description provided for @voucherClientRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Client refund'**
+  String get voucherClientRefundTitle;
+
+  /// No description provided for @voucherSaveSpendReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save return'**
+  String get voucherSaveSpendReturn;
+
+  /// No description provided for @voucherSaveClientRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Save refund'**
+  String get voucherSaveClientRefund;
+
+  /// No description provided for @voucherSpendReturnMovementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend return'**
+  String get voucherSpendReturnMovementTitle;
+
+  /// No description provided for @voucherClientRefundMovementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Client refund'**
+  String get voucherClientRefundMovementTitle;
+
+  /// No description provided for @voucherReturnMaxAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum return: {amount}'**
+  String voucherReturnMaxAmountHint(String amount);
+
+  /// No description provided for @voucherLinkOriginalOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to original voucher (optional)'**
+  String get voucherLinkOriginalOptional;
+
+  /// No description provided for @voucherLinkedOriginalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked voucher'**
+  String get voucherLinkedOriginalLabel;
+
+  /// No description provided for @voucherSelectOriginalVoucher.
+  ///
+  /// In en, this message translates to:
+  /// **'Select original voucher'**
+  String get voucherSelectOriginalVoucher;
+
+  /// No description provided for @voucherNoOriginalVouchers.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching vouchers to link'**
+  String get voucherNoOriginalVouchers;
+
+  /// No description provided for @voucherReturnAmountExceedsMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount exceeds the maximum returnable'**
+  String get voucherReturnAmountExceedsMax;
+
   /// No description provided for @expenseCategory.
   ///
   /// In en, this message translates to:

@@ -6,6 +6,133 @@ import '../../../../core/services/config/theme/app_motion.dart';
 import '../../../../core/services/config/theme/app_size.dart';
 import '../../../../core/ui/resources/gen/assets.gen.dart';
 import '../../../../core/ui/widgets/app_pressable.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
+
+String voucherKindTabForKind(String kind) {
+  if (AppVoucherTypes.isReturn(kind)) return 'return';
+  if (kind == AppVoucherTypes.spend) return 'spend';
+  return 'receive';
+}
+
+String kindForVoucherTab(String tab, {required String returnFlavor}) {
+  switch (tab) {
+    case 'spend':
+      return AppVoucherTypes.spend;
+    case 'return':
+      return returnFlavor;
+    case 'receive':
+    default:
+      return AppVoucherTypes.receive;
+  }
+}
+
+/// Receive / spend / return tabs for add-voucher flow.
+class VoucherKindTabs extends StatelessWidget {
+  const VoucherKindTabs({
+    super.key,
+    required this.receiveLabel,
+    required this.spendLabel,
+    required this.returnLabel,
+    required this.selectedTab,
+    required this.onTabChanged,
+    this.enabled = true,
+  });
+
+  final String receiveLabel;
+  final String spendLabel;
+  final String returnLabel;
+  final String selectedTab;
+  final ValueChanged<String> onTabChanged;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final muted = colors.textTertiary;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceSunken,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            Expanded(
+              child: _ToggleSlot(
+                label: receiveLabel,
+                selected: selectedTab == 'receive',
+                activeColor: colors.success,
+                mutedColor: muted,
+                enabled: enabled,
+                onTap: () => onTabChanged('receive'),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _ToggleSlot(
+                label: spendLabel,
+                selected: selectedTab == 'spend',
+                activeColor: colors.spend,
+                mutedColor: muted,
+                enabled: enabled,
+                onTap: () => onTabChanged('spend'),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _ToggleSlot(
+                label: returnLabel,
+                selected: selectedTab == 'return',
+                activeColor: colors.primary,
+                mutedColor: muted,
+                enabled: enabled,
+                onTap: () => onTabChanged('return'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class VoucherReturnFlavorSegment extends StatelessWidget {
+  const VoucherReturnFlavorSegment({
+    super.key,
+    required this.spendReturnLabel,
+    required this.clientRefundLabel,
+    required this.selected,
+    required this.onChanged,
+    this.enabled = true,
+  });
+
+  final String spendReturnLabel;
+  final String clientRefundLabel;
+  final String selected;
+  final ValueChanged<String> onChanged;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return VoucherChipRow(
+      options: [
+        (
+          value: AppVoucherTypes.spendReturn,
+          label: spendReturnLabel,
+          icon: Assets.icons.retrySingleArrowOutline,
+        ),
+        (
+          value: AppVoucherTypes.clientRefund,
+          label: clientRefundLabel,
+          icon: Assets.icons.retrySingleArrowOutline,
+        ),
+      ],
+      selected: selected,
+      onChanged: enabled ? onChanged : (_) {},
+    );
+  }
+}
 
 /// Prototype `toggle-pair`: receive (success) / spend (danger) — not Material [SegmentedButton].
 class VoucherTogglePair extends StatelessWidget {

@@ -24,6 +24,7 @@ import 'package:bnood/features/items/data/items_repository.dart';
 import 'package:bnood/features/providers/data/providers_riverpod.dart';
 import 'package:bnood/features/clients/data/client_list_archive_filter.dart';
 import 'package:bnood/features/vouchers/data/vouchers_error_handler.dart';
+import 'package:bnood/features/vouchers/data/app_voucher_record.dart';
 import 'package:bnood/features/vouchers/data/vouchers_riverpod.dart';
 import 'package:bnood/features/subscription/presentation/actions/subscription_error_handler.dart';
 import 'package:bnood/features/subscription/presentation/actions/subscription_gates.dart';
@@ -50,6 +51,8 @@ import 'package:bnood/features/vouchers/presentation/models/voucher_provider_lin
 import 'package:bnood/features/vouchers/presentation/screens/voucher_screen.dart';
 import 'package:bnood/features/vouchers/presentation/sheets/voucher_date_sheet.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
+import 'package:bnood/features/vouchers/presentation/actions/voucher_return_flow.dart';
 import 'package:bnood/features/vouchers/presentation/widgets/voucher_form_chrome.dart';
 import 'package:bnood/features/vouchers/presentation/actions/voucher_launcher.dart';
 import 'package:bnood/features/vouchers/presentation/widgets/voucher_picker_cards.dart';
@@ -534,17 +537,147 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
     });
   }
 
+  void _applyDraftToForm(VoucherDraft draft, {bool resetReceipts = false}) {
+    _amountCtrl.clear();
+    _descCtrl.clear();
+    _linkAmountCtrl.clear();
+    _baselineAmountText = '';
+    _baselineDescText = '';
+    _baselineDraft = draft;
+    _attemptedSubmit = false;
+    if (resetReceipts) {
+      _receiptRows.clear();
+      _pendingReceiptDeletes.clear();
+      _baselineReceiptPaths = [];
+    }
+    setState(() {});
+  }
+
+  Future<void> _beginLinkedReturn(String returnKind) async {
+    final draft = ref.read(voucherDraftProvider);
+    final id = draft.editingTransactionId;
+    final projectId = draft.projectId;
+    if (id == null || projectId == null) return;
+    setState(() => _saving = true);
+    try {
+      final repo = ref.read(vouchersRepositoryProvider);
+      final original = await repo.getVoucher(id);
+      if (!mounted) return;
+      final localeCode = Localizations.localeOf(context).languageCode;
+      final next = await linkedReturnDraftFromOriginal(
+        original: original,
+        returnKind: returnKind,
+        projectId: projectId,
+        repo: repo,
+      );
+      final label = voucherOriginalLinkLabel(original, localeCode: localeCode);
+      ref.read(voucherDraftProvider.notifier).state = next.copyWith(
+        originalVoucherLabel: label,
+      );
+      _applyDraftToForm(
+        ref.read(voucherDraftProvider),
+        resetReceipts: true,
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _pickOriginalVoucher() async {
+    final l10n = AppLocalizations.of(context);
+    final draft = ref.read(voucherDraftProvider);
+    if (draft.clientId == null) {
+      setState(() => _clientPickerError = l10n.voucherSelectClient);
+      return;
+    }
+    if (!draft.isReturnKind) return;
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final linkType = AppVoucherTypes.originalTypeForLinkedReturn(draft.kind);
+    final repo = ref.read(vouchersRepositoryProvider);
+    final page = await repo.listClientVouchers(
+      clientId: draft.clientId!,
+      type: linkType,
+      perPage: 50,
+    );
+    if (!mounted) return;
+    if (page.items.isEmpty) {
+      AppToaster.show(l10n.voucherNoOriginalVouchers, kind: ToastKind.failure);
+      return;
+    }
+    final picked = await showModalBottomSheet<AppVoucher>(
+      context: context,
+      useRootNavigator: true,
+      builder: (ctx) {
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSize.spaceMD),
+                child: Text(
+                  l10n.voucherSelectOriginalVoucher,
+                  style: ctx.text.title,
+                ),
+              ),
+              for (final voucher in page.items)
+                ListTile(
+                  title: Text(voucherOriginalLinkLabel(
+                    voucher,
+                    localeCode: localeCode,
+                  )),
+                  subtitle: Text(
+                    voucher.description?.trim().isNotEmpty == true
+                        ? voucher.description!.trim()
+                        : voucher.itemName ?? '',
+                  ),
+                  onTap: () => Navigator.pop(ctx, voucher),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null || !mounted) return;
+    final maxMinor = await repo.maxReturnableAmountMinor(
+      clientId: draft.clientId!,
+      originalVoucherId: picked.id,
+      originalAmountMinor: picked.amountMinor,
+    );
+    if (!mounted) return;
+    ref.read(voucherDraftProvider.notifier).state = draft.copyWith(
+      originalVoucherId: picked.id,
+      originalVoucherLabel: voucherOriginalLinkLabel(
+        picked,
+        localeCode: localeCode,
+      ),
+      maxReturnAmountMinor: maxMinor,
+      originalVoucherDate: picked.voucherDate,
+      itemId: picked.itemId,
+      itemLabel: picked.itemName,
+      expenseType: picked.expenseClassification ?? draft.expenseType,
+      supplierId: picked.supplierId,
+      supplierLabel: picked.expenseClassification == 'materials'
+          ? picked.providerName
+          : null,
+      craftsmanId: picked.craftsmanId,
+      craftsmanLabel: picked.expenseClassification == 'labor'
+          ? picked.providerName
+          : null,
+    );
+    setState(() {});
+  }
+
   bool _validatePickers(VoucherDraft draft, AppLocalizations l10n) {
     var valid = true;
     if (draft.projectId == null || draft.clientId == null) {
       _clientPickerError = l10n.voucherSelectClient;
       valid = false;
     }
-    if (draft.kind == 'spend' && draft.itemId == null) {
+    if (draft.usesSpendFields && draft.itemId == null) {
       _itemPickerError = l10n.voucherSelectItem;
       valid = false;
     }
-    if (draft.kind == 'spend' &&
+    if (draft.usesSpendFields &&
         draft.expenseType == 'labor' &&
         draft.craftsmanId == null) {
       _craftsmanPickerError = l10n.voucherSelectCraftsman;
@@ -624,7 +757,8 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
 
     setState(() => _saving = true);
     final needsProviderLink =
-        draft.kind == 'spend' && draft.providerLinkedToClient != true;
+        draft.kind == AppVoucherTypes.spend &&
+        draft.providerLinkedToClient != true;
     final linkAmount = needsProviderLink
         ? await _inlineAgreementAmountPiastres()
         : null;
@@ -870,20 +1004,34 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       }
     });
     final draft = ref.watch(voucherDraftProvider);
-    final isSpend = draft.kind == 'spend';
+    final isSpendShape = draft.usesSpendFields;
     final isEditing = draft.editingTransactionId != null;
+    final kindTab = voucherKindTabForKind(draft.kind);
+    final returnFlavor = draft.isReturnKind
+        ? draft.kind
+        : AppVoucherTypes.spendReturn;
     final title = isEditing
         ? l10n.edit
-        : (isSpend ? l10n.voucherSpendTitle : l10n.voucherReceiveTitle);
+        : switch (draft.kind) {
+            AppVoucherTypes.spendReturn => l10n.voucherSpendReturnTitle,
+            AppVoucherTypes.clientRefund => l10n.voucherClientRefundTitle,
+            AppVoucherTypes.spend => l10n.voucherSpendTitle,
+            _ => l10n.voucherReceiveTitle,
+          };
     final saveLabel = isEditing
         ? l10n.save
-        : (isSpend ? l10n.voucherSaveSpend : l10n.voucherSaveReceive);
+        : switch (draft.kind) {
+            AppVoucherTypes.spendReturn => l10n.voucherSaveSpendReturn,
+            AppVoucherTypes.clientRefund => l10n.voucherSaveClientRefund,
+            AppVoucherTypes.spend => l10n.voucherSaveSpend,
+            _ => l10n.voucherSaveReceive,
+          };
     final txDate = draft.date ?? DateTime.now();
     final contextLine = draft.clientLabel != null
         ? l10n.voucherContextClient(draft.clientLabel!)
         : l10n.voucherContextGeneric;
 
-    Widget saveButton = isSpend && !isEditing
+    Widget saveButton = draft.kind == AppVoucherTypes.spend && !isEditing
         ? AppButton.destructive(
             text: saveLabel,
             isLoading: _saving,
@@ -900,6 +1048,24 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       spacing: AppSize.spaceSM,
       children: [
         saveButton,
+        if (isEditing &&
+            draft.kind == AppVoucherTypes.spend &&
+            !draft.isReturnKind)
+          AppButton.secondary(
+            text: l10n.voucherPartialSpendReturn,
+            onPressed: (_saving || _deleting)
+                ? null
+                : () => _beginLinkedReturn(AppVoucherTypes.spendReturn),
+          ),
+        if (isEditing &&
+            draft.kind == AppVoucherTypes.receive &&
+            !draft.isReturnKind)
+          AppButton.secondary(
+            text: l10n.voucherPartialClientRefund,
+            onPressed: (_saving || _deleting)
+                ? null
+                : () => _beginLinkedReturn(AppVoucherTypes.clientRefund),
+          ),
         if (isEditing)
           AppButton.destructive(
             text: l10n.delete,
@@ -914,10 +1080,15 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
     final fullScreen =
         widget.presentation == VoucherSheetPresentation.fullScreen;
     final showLinkAmount =
-        isSpend &&
+        draft.kind == AppVoucherTypes.spend &&
         draft.providerLinkedToClient != true &&
         ((draft.expenseType == 'labor' && draft.craftsmanId != null) ||
             (draft.expenseType == 'materials' && draft.supplierId != null));
+    final maxReturnHint = draft.maxReturnAmountMinor == null
+        ? null
+        : l10n.voucherReturnMaxAmountHint(
+            RemoteMoneyFormat.formatMinor(draft.maxReturnAmountMinor!),
+          );
 
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -966,16 +1137,36 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                     context.colors.onSurfaceMuted,
                   ),
                 ),
-                VoucherTogglePair(
+                VoucherKindTabs(
                   receiveLabel: l10n.receive,
                   spendLabel: l10n.spend,
-                  selectedKind: draft.kind,
+                  returnLabel: l10n.voucherReturnTab,
+                  selectedTab: kindTab,
                   enabled: !isEditing,
-                  onKindChanged: (kind) {
+                  onTabChanged: (tab) {
+                    final nextKind = kindForVoucherTab(
+                      tab,
+                      returnFlavor: returnFlavor,
+                    );
                     ref.read(voucherDraftProvider.notifier).state = draft
-                        .copyWith(kind: kind);
+                        .copyWith(
+                          kind: nextKind,
+                          clearOriginalLink: tab != 'return',
+                        );
                   },
                 ),
+                if (kindTab == 'return' && !isEditing) ...[
+                  VoucherReturnFlavorSegment(
+                    spendReturnLabel: l10n.voucherSpendReturnOption,
+                    clientRefundLabel: l10n.voucherClientRefundOption,
+                    selected: returnFlavor,
+                    enabled: !isEditing,
+                    onChanged: (value) {
+                      ref.read(voucherDraftProvider.notifier).state = draft
+                          .copyWith(kind: value, clearOriginalLink: true);
+                    },
+                  ),
+                ],
                 Form(
                   key: _formKey,
                   autovalidateMode: _attemptedSubmit
@@ -993,7 +1184,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                         onTap: isEditing ? null : _pickClient,
                         errorMessage: _clientPickerError,
                       ),
-                      if (isSpend) ...[
+                      if (isSpendShape) ...[
                         Text(
                           l10n.expenseCategory,
                           style: context.text.body.semiBold,
@@ -1052,6 +1243,23 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                             textInputAction: TextInputAction.next,
                           ),
                       ],
+                      if (draft.isReturnKind &&
+                          draft.originalVoucherId == null &&
+                          !isEditing)
+                        VoucherSelectorField(
+                          label: l10n.voucherLinkOriginalOptional,
+                          value: draft.originalVoucherLabel,
+                          placeholder: l10n.voucherSelectOriginalVoucher,
+                          onTap: _pickOriginalVoucher,
+                        ),
+                      if (draft.originalVoucherLabel != null &&
+                          draft.originalVoucherId != null)
+                        VoucherSelectorField(
+                          label: l10n.voucherLinkedOriginalLabel,
+                          value: draft.originalVoucherLabel,
+                          enabled: false,
+                          onTap: null,
+                        ),
                       CustomTextField(
                         controller: _amountCtrl,
                         label: l10n.amount,
@@ -1061,10 +1269,17 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                         suffix: Text(MoneyFormat.currencyLabel),
                         fieldHeight: AppSize.fieldHeightComfortable,
                         textInputAction: TextInputAction.next,
+                        helperText: maxReturnHint,
                         validator: (value) {
-                          final amount = MoneyFormat.parseEgpInput(value ?? '');
+                          final amount = RemoteMoneyFormat.parseMajorInput(
+                            value ?? '',
+                          );
                           if (amount == null || amount <= 0) {
                             return l10n.voucherAmountRequired;
+                          }
+                          final cap = draft.maxReturnAmountMinor;
+                          if (cap != null && amount > cap) {
+                            return l10n.voucherReturnAmountExceedsMax;
                           }
                           return null;
                         },

@@ -9,6 +9,7 @@ import '../../../../core/ui/widgets/app_decision.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
 import '../../../../core/ui/widgets/toast/app_tone.dart';
 import 'package:bnood/features/home/presentation/widgets/home_foundation_scope.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
 import 'package:bnood/features/vouchers/presentation/actions/voucher_launcher.dart';
 import 'package:bnood/features/vouchers/presentation/sheets/voucher_sheet.dart';
@@ -22,11 +23,15 @@ class VoucherScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(voucherDraftProvider);
     final l10n = AppLocalizations.of(context);
-    final isSpend = draft.kind == 'spend';
     final isEditing = draft.editingTransactionId != null;
     final title = isEditing
         ? l10n.edit
-        : (isSpend ? l10n.voucherSpendTitle : l10n.voucherReceiveTitle);
+        : switch (draft.kind) {
+            AppVoucherTypes.spendReturn => l10n.voucherSpendReturnTitle,
+            AppVoucherTypes.clientRefund => l10n.voucherClientRefundTitle,
+            AppVoucherTypes.spend => l10n.voucherSpendTitle,
+            _ => l10n.voucherReceiveTitle,
+          };
 
     return AppFormRouteCanvas(
       child: HomeFoundationScope(
@@ -92,5 +97,7 @@ bool voucherDraftsEqual(VoucherDraft a, VoucherDraft b) {
       a.description == b.description &&
       a.editingTransactionId == b.editingTransactionId &&
       a.receiptImagePath == b.receiptImagePath &&
-      a.providerLinkedToClient == b.providerLinkedToClient;
+      a.providerLinkedToClient == b.providerLinkedToClient &&
+      a.originalVoucherId == b.originalVoucherId &&
+      a.maxReturnAmountMinor == b.maxReturnAmountMinor;
 }

@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:bnood/features/subscription/presentation/actions/subscription_gates.dart';
+import 'package:bnood/features/vouchers/data/app_voucher_record.dart';
+import 'package:bnood/features/vouchers/data/vouchers_riverpod.dart';
+import 'package:bnood/features/vouchers/presentation/actions/voucher_return_flow.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft_enrich_remote.dart';
 import 'package:bnood/features/vouchers/presentation/screens/voucher_screen.dart';
+import 'package:bnood/features/providers/data/app_provider_record.dart';
 
 final voucherDraftProvider = StateProvider<VoucherDraft>(
   (ref) => VoucherDraft.fresh,
@@ -42,6 +46,33 @@ class VoucherLauncher {
       kind: kind,
       date: DateTime.now(),
     );
+    await _show(context);
+  }
+
+  static Future<void> openLinkedReturnFromOriginal(
+    BuildContext context, {
+    required AppVoucher original,
+    required String projectId,
+    required String returnKind,
+  }) async {
+    final container = ProviderScope.containerOf(context);
+    final draft = await linkedReturnDraftFromOriginal(
+      original: original,
+      returnKind: returnKind,
+      projectId: projectId,
+      repo: container.read(vouchersRepositoryProvider),
+    );
+    container.read(voucherDraftProvider.notifier).state = draft;
+    await _show(context);
+  }
+
+  static Future<void> openProviderReturn(
+    BuildContext context, {
+    required AppProvider provider,
+  }) async {
+    final container = ProviderScope.containerOf(context);
+    container.read(voucherDraftProvider.notifier).state =
+        providerPrefilledSpendReturnDraft(provider: provider);
     await _show(context);
   }
 

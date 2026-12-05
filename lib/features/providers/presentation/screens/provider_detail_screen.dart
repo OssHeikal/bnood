@@ -33,6 +33,9 @@ import 'package:bnood/features/providers/presentation/widgets/provider_detail_li
 import 'package:bnood/features/providers/presentation/widgets/provider_detail_loading_skeleton.dart';
 import 'package:bnood/features/providers/presentation/widgets/provider_detail_metric_stack.dart';
 import 'package:bnood/features/providers/presentation/widgets/provider_detail_totals_cards.dart';
+import 'package:bnood/features/vouchers/presentation/actions/voucher_launcher.dart';
+import '../../../../core/ui/widgets/buttons/app_button.dart';
+import 'package:bnood/features/subscription/presentation/actions/subscription_gates.dart';
 
 class ProviderDetailScreen extends ConsumerStatefulWidget {
   const ProviderDetailScreen({super.key, required this.providerId});
@@ -310,7 +313,27 @@ class _ProviderDetailBody extends ConsumerWidget {
         AppSize.spaceXL.gap,
       ],
     ];
+    Future<void> openReturnVoucher() async {
+      if (!voucherMutationsEnabled) return;
+      if (!await guardFinancialMutation(context, ref)) return;
+      if (!context.mounted) return;
+      await VoucherLauncher.openProviderReturn(context, provider: provider);
+      if (context.mounted) {
+        await ref
+            .read(providerDetailProvider(providerId).notifier)
+            .refreshSilently();
+      }
+    }
+
     final ledger = <Widget>[
+      if (voucherMutationsEnabled) ...[
+        AppButton.secondary(
+          key: const Key('provider_detail_record_return'),
+          text: l10n.voucherRegisterReturn,
+          onPressed: openReturnVoucher,
+        ),
+        AppSize.spaceMD.gap,
+      ],
       if (data.voucherHistory.isNotEmpty) ...[
         HomeSectionHeader(title: l10n.movements),
         if (isCraftsman) AppSize.spaceSM.gap,

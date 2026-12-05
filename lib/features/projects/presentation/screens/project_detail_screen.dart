@@ -33,10 +33,10 @@ import 'package:bnood/features/clients/presentation/widgets/client_detail_linked
 import 'package:bnood/features/clients/presentation/widgets/client_detail_engineer_card.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_item_row.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_loading_skeleton.dart';
-import 'package:bnood/features/clients/presentation/widgets/interactive_movement_card.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_stat_grid.dart';
 import 'package:bnood/features/projects/presentation/actions/project_mutation_actions.dart';
 import '../../../../core/ui/widgets/app_detail_tab_footer.dart';
+import 'package:bnood/features/projects/presentation/widgets/project_detail_movements_tab.dart';
 import 'project_detail_phone_layout.dart';
 
 class ProjectDetailScreen extends ConsumerWidget {
@@ -404,6 +404,7 @@ class _ProjectDetailBody extends ConsumerWidget {
 
     final movementsSection = _ProjectDetailMovementsSection(
       clientId: clientId,
+      projectId: projectId,
       data: data,
       localeCode: localeCode,
       mutationsEnabled: voucherMutations,
@@ -537,6 +538,7 @@ class _ProjectDetailItemsSection {
 class _ProjectDetailMovementsSection {
   const _ProjectDetailMovementsSection({
     required this.clientId,
+    required this.projectId,
     required this.data,
     required this.localeCode,
     required this.mutationsEnabled,
@@ -545,6 +547,7 @@ class _ProjectDetailMovementsSection {
   });
 
   final String clientId;
+  final String projectId;
   final ClientDetailSnapshot data;
   final String localeCode;
   final bool mutationsEnabled;
@@ -560,46 +563,28 @@ class _ProjectDetailMovementsSection {
         onSeeAll: () => context.push('/clients/$clientId/movements'),
       ),
       AppSize.spaceSM.gap,
-      ..._movementCards(),
-    ];
-  }
-
-  List<Widget> _movementCards() {
-    if (data.latestMovements.isEmpty) {
-      return [
-        AppCard(
-          child: AppFallback.section(icon: Icons.receipt_long_outlined, title: l10n.clientDetailNoMovements),
-        ),
-      ];
-    }
-    return [
-      for (var i = 0; i < data.latestMovements.length; i++) ...[
-        if (i > 0) AppSize.spaceMD.gap,
-        InteractiveMovementCard(
-          line: data.latestMovements[i],
-          localeCode: localeCode,
-          mutationsEnabled: mutationsEnabled,
-          hideAmount: hideAmount,
-          ledgerClientId: clientId,
-        ),
-      ],
+      ProjectDetailMovementsTab(
+        clientId: clientId,
+        projectId: projectId,
+        localeCode: localeCode,
+        mutationsEnabled: mutationsEnabled,
+        hideAmount: hideAmount,
+        movementsCount: data.movementsCount ?? data.latestMovements.length,
+        fallbackLines: data.latestMovements,
+        includeFooter: false,
+      ),
     ];
   }
 
   Widget buildPhoneTab(BuildContext context) {
-    final seeAll = seeAllLabelWithCount(l10n, data.movementsCount ?? data.latestMovements.length);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ..._movementCards(),
-        AppSize.spaceXL.gap,
-        AppDetailTabFooter(
-          seeAllLabel: seeAll,
-          onSeeAll: () => context.push('/clients/$clientId/movements'),
-          seeAllEnabled: true,
-          seeAllKey: const Key('project_detail_tab_see_all_movements'),
-        ),
-      ],
+    return ProjectDetailMovementsTab(
+      clientId: clientId,
+      projectId: projectId,
+      localeCode: localeCode,
+      mutationsEnabled: mutationsEnabled,
+      hideAmount: hideAmount,
+      movementsCount: data.movementsCount ?? data.latestMovements.length,
+      fallbackLines: data.latestMovements,
     );
   }
 }

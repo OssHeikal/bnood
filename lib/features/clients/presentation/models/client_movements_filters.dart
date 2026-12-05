@@ -5,6 +5,8 @@ extension ClientMovementsSortApi on ClientMovementsSort {
       this == ClientMovementsSort.dateAsc ? 'date_asc' : 'date_desc';
 }
 
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
+
 class ClientMovementsFilters {
   const ClientMovementsFilters({
     this.searchQuery = '',
@@ -13,6 +15,7 @@ class ClientMovementsFilters {
     this.sort = ClientMovementsSort.dateDesc,
     this.from,
     this.to,
+    this.typeFilter = VoucherListTypeFilter.all,
   });
 
   final String searchQuery;
@@ -21,6 +24,7 @@ class ClientMovementsFilters {
   final ClientMovementsSort sort;
   final DateTime? from;
   final DateTime? to;
+  final VoucherListTypeFilter typeFilter;
 
   bool get hasSearch => searchQuery.trim().isNotEmpty;
 
@@ -30,8 +34,14 @@ class ClientMovementsFilters {
 
   bool get hasDateFilter => from != null || to != null;
 
+  bool get hasTypeFilter => typeFilter != VoucherListTypeFilter.all;
+
   bool get hasAnyFilter =>
-      hasSearch || hasItemFilter || hasNonDefaultSort || hasDateFilter;
+      hasSearch ||
+      hasItemFilter ||
+      hasNonDefaultSort ||
+      hasDateFilter ||
+      hasTypeFilter;
 
   static String? formatApiDate(DateTime? date) {
     if (date == null) return null;
@@ -39,5 +49,27 @@ class ClientMovementsFilters {
     final m = date.month.toString().padLeft(2, '0');
     final d = date.day.toString().padLeft(2, '0');
     return '$y-$m-$d';
+  }
+
+  ClientMovementsFilters copyWith({
+    String? searchQuery,
+    String? itemId,
+    String? itemName,
+    ClientMovementsSort? sort,
+    DateTime? from,
+    DateTime? to,
+    VoucherListTypeFilter? typeFilter,
+    bool clearItem = false,
+    bool clearDates = false,
+  }) {
+    return ClientMovementsFilters(
+      searchQuery: searchQuery ?? this.searchQuery,
+      itemId: clearItem ? null : (itemId ?? this.itemId),
+      itemName: clearItem ? null : (itemName ?? this.itemName),
+      sort: sort ?? this.sort,
+      from: clearDates ? null : (from ?? this.from),
+      to: clearDates ? null : (to ?? this.to),
+      typeFilter: typeFilter ?? this.typeFilter,
+    );
   }
 }

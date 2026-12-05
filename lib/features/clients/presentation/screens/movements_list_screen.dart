@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bnood/features/clients/data/client_statement_record.dart';
 import 'package:bnood/features/clients/data/clients_providers.dart';
+import '../../../../core/services/config/extensions/num_extensions.dart';
 import '../../../../core/services/config/theme/app_size.dart';
 import '../../../../core/ui/layout/app_layout.dart';
 import '../../../../core/shared/pagination/pagination.dart';
@@ -21,6 +22,7 @@ import 'package:bnood/features/clients/presentation/providers/client_movements_p
 import 'package:bnood/features/clients/presentation/widgets/client_movements_filter_bar.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_movements_filter_sheets.dart';
 import 'package:bnood/features/clients/presentation/widgets/interactive_movement_card.dart';
+import 'package:bnood/features/vouchers/presentation/widgets/movements_type_filter_chips.dart';
 import '../../../../core/account/account_office_providers.dart';
 
 class MovementsListScreen extends ConsumerWidget {
@@ -92,14 +94,7 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
       final q = _searchController.text;
       if (q == _filters.searchQuery) return;
       setState(() {
-        _filters = ClientMovementsFilters(
-          searchQuery: q,
-          itemId: _filters.itemId,
-          itemName: _filters.itemName,
-          sort: _filters.sort,
-          from: _filters.from,
-          to: _filters.to,
-        );
+        _filters = _filters.copyWith(searchQuery: q);
         _rebuildPaging();
       });
     });
@@ -118,13 +113,9 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
             .firstOrNull;
         if (match != null) {
           setState(
-            () => _filters = ClientMovementsFilters(
-              searchQuery: _filters.searchQuery,
+            () => _filters = _filters.copyWith(
               itemId: match.id,
               itemName: match.name,
-              sort: _filters.sort,
-              from: _filters.from,
-              to: _filters.to,
             ),
           );
         }
@@ -155,16 +146,7 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
       current: _filters.sort,
     );
     if (picked == null || !mounted) return;
-    _setFilters(
-      ClientMovementsFilters(
-        searchQuery: _filters.searchQuery,
-        itemId: _filters.itemId,
-        itemName: _filters.itemName,
-        sort: picked,
-        from: _filters.from,
-        to: _filters.to,
-      ),
-    );
+    _setFilters(_filters.copyWith(sort: picked));
   }
 
   Future<void> _openItem() async {
@@ -177,14 +159,7 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
     );
     if (picked == null || !mounted) return;
     _setFilters(
-      ClientMovementsFilters(
-        searchQuery: _filters.searchQuery,
-        itemId: picked.itemId,
-        itemName: picked.itemName,
-        sort: _filters.sort,
-        from: _filters.from,
-        to: _filters.to,
-      ),
+      _filters.copyWith(itemId: picked.itemId, itemName: picked.itemName),
     );
   }
 
@@ -195,16 +170,7 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
       to: _filters.to,
     );
     if (picked == null || !mounted) return;
-    _setFilters(
-      ClientMovementsFilters(
-        searchQuery: _filters.searchQuery,
-        itemId: _filters.itemId,
-        itemName: _filters.itemName,
-        sort: _filters.sort,
-        from: picked.from,
-        to: picked.to,
-      ),
-    );
+    _setFilters(_filters.copyWith(from: picked.from, to: picked.to));
   }
 
   void _refreshPaging() => _pagingController.refresh();
@@ -263,38 +229,29 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
                 AppSize.screenPadding,
                 AppSize.spaceSM,
               ),
-              child: ClientMovementsFilterBar(
-                searchController: _searchController,
-                filters: _filters,
-                onOpenSort: _openSort,
-                onOpenItem: _openItem,
-                onOpenDate: _openDate,
-                onClearAll: _clearAll,
-                onClearSort: () => _setFilters(
-                  ClientMovementsFilters(
-                    searchQuery: _filters.searchQuery,
-                    itemId: _filters.itemId,
-                    itemName: _filters.itemName,
-                    from: _filters.from,
-                    to: _filters.to,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ClientMovementsFilterBar(
+                    searchController: _searchController,
+                    filters: _filters,
+                    onOpenSort: _openSort,
+                    onOpenItem: _openItem,
+                    onOpenDate: _openDate,
+                    onClearAll: _clearAll,
+                    onClearSort: () => _setFilters(
+                      _filters.copyWith(sort: ClientMovementsSort.dateDesc),
+                    ),
+                    onClearItem: () => _setFilters(_filters.copyWith(clearItem: true)),
+                    onClearDate: () => _setFilters(_filters.copyWith(clearDates: true)),
                   ),
-                ),
-                onClearItem: () => _setFilters(
-                  ClientMovementsFilters(
-                    searchQuery: _filters.searchQuery,
-                    sort: _filters.sort,
-                    from: _filters.from,
-                    to: _filters.to,
+                  AppSize.spaceSM.gap,
+                  MovementsTypeFilterChips(
+                    selected: _filters.typeFilter,
+                    onSelected: (type) =>
+                        _setFilters(_filters.copyWith(typeFilter: type)),
                   ),
-                ),
-                onClearDate: () => _setFilters(
-                  ClientMovementsFilters(
-                    searchQuery: _filters.searchQuery,
-                    itemId: _filters.itemId,
-                    itemName: _filters.itemName,
-                    sort: _filters.sort,
-                  ),
-                ),
+                ],
               ),
             ),
             Expanded(
