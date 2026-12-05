@@ -13,7 +13,10 @@ import '../../../../core/network/api/api_error_user_message.dart';
 import '../../../../core/domain/formatting/see_all_label.dart';
 import '../../../../core/ui/widgets/app_card.dart';
 import '../../../../core/ui/widgets/app_fallback.dart';
+import '../../../../core/ui/resources/gen/assets.gen.dart';
+import '../../../../core/ui/widgets/app_overflow_menu.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
+import 'package:bnood/features/clients/presentation/sheets/client_edit_sheet.dart';
 import 'package:bnood/features/projects/domain/project_detail_params.dart';
 import 'package:bnood/features/projects/presentation/providers/project_detail_provider.dart';
 import '../../../../core/ui/widgets/skeleton/async_value_body.dart';
@@ -33,8 +36,8 @@ import 'package:bnood/features/clients/presentation/widgets/client_detail_loadin
 import 'package:bnood/features/clients/presentation/widgets/interactive_movement_card.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_stat_grid.dart';
 import 'package:bnood/features/projects/presentation/actions/project_mutation_actions.dart';
+import '../../../../core/ui/widgets/app_detail_tab_footer.dart';
 import 'project_detail_phone_layout.dart';
-import 'project_detail_tab_footer.dart';
 
 class ProjectDetailScreen extends ConsumerWidget {
   const ProjectDetailScreen({super.key, required this.clientId, required this.projectId});
@@ -58,6 +61,11 @@ class ProjectDetailScreen extends ConsumerWidget {
           final client = snapshot?.client;
           final project = snapshot?.project;
           final isArchived = client?.archivedAt != null;
+          final canManageProject = snapshot != null &&
+              !isArchived &&
+              ref.watch(
+                accountOfficeCanManageProvider(OfficePermissionArea.projects),
+              );
           final bottomPad = AppSize.spaceMD + MediaQuery.paddingOf(context).bottom;
 
           Widget archivedBanner() {
@@ -70,7 +78,40 @@ class ProjectDetailScreen extends ConsumerWidget {
 
           return Scaffold(
             backgroundColor: colors.canvas,
-            appBar: CustomAppBar(title: project?.name ?? l10n.navProjects, subtitle: client?.name),
+            appBar: CustomAppBar(
+              title: project?.name ?? l10n.navProjects,
+              subtitle: client?.name,
+              actions: [
+                if (canManageProject && client != null && project != null)
+                  AppOverflowMenu(
+                    buttonKey: const Key('project_detail_overflow'),
+                    actions: [
+                      AppOverflowMenuAction(
+                        label: l10n.edit,
+                        icon: Assets.icons.documentEditOutline,
+                        onSelected: () => showClientEditSheet(
+                          context: context,
+                          clientId: clientId,
+                          clientName: client.name,
+                          phone: client.phone,
+                        ),
+                      ),
+                      AppOverflowMenuAction(
+                        label: l10n.delete,
+                        icon: Assets.icons.deleteSquareOutline,
+                        destructive: true,
+                        onSelected: () => confirmDeleteProject(
+                          context: context,
+                          ref: ref,
+                          projectId: project.id,
+                          clientId: clientId,
+                          projectName: project.name,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
             body: AsyncValueBody(
               value: detail,
               loadingPlaceholder: _paddedScrollBody(
@@ -241,7 +282,7 @@ class _ProjectDetailBody extends ConsumerWidget {
           if (!showMoney || data.onlineIdentityOnly) return;
           context.push('/clients/$clientId/statement');
         },
-        splitManagementRow: canManageProject,
+        fullWidthArchiveRow: canManageProject,
         onArchive: () => confirmArchiveProject(
           context: context,
           ref: ref,
@@ -249,15 +290,6 @@ class _ProjectDetailBody extends ConsumerWidget {
           clientId: clientId,
           projectName: data.project.name,
         ),
-        onDelete: canManageProject
-            ? () => confirmDeleteProject(
-                context: context,
-                ref: ref,
-                projectId: data.project.id,
-                clientId: clientId,
-                projectName: data.project.name,
-              )
-            : null,
       ),
       if (!data.onlineIdentityOnly) ...[
         AppSize.spaceXL.gap,
@@ -328,7 +360,7 @@ class _ProjectDetailBody extends ConsumerWidget {
       onAssign: openAssignments,
       totalCount: data.craftsmenCount,
       tabBodyMode: true,
-      footer: ProjectDetailTabFooter(
+      footer: AppDetailTabFooter(
         filledActionLabel: mutationsEnabled ? l10n.assignCraftsmen : null,
         onFilledAction: openAssignments,
         filledEnabled: mutationsEnabled,
@@ -351,7 +383,7 @@ class _ProjectDetailBody extends ConsumerWidget {
       onAssign: openSupplierAssignments,
       totalCount: data.suppliersCount,
       tabBodyMode: true,
-      footer: ProjectDetailTabFooter(
+      footer: AppDetailTabFooter(
         filledActionLabel: mutationsEnabled ? l10n.assignSuppliers : null,
         onFilledAction: openSupplierAssignments,
         filledEnabled: mutationsEnabled,
@@ -466,7 +498,7 @@ class _ProjectDetailItemsSection {
       children: [
         ..._itemRows(context),
         AppSize.spaceXL.gap,
-        ProjectDetailTabFooter(
+        AppDetailTabFooter(
           seeAllLabel: seeAll,
           onSeeAll: () => context.push('/clients/$clientId/items'),
           seeAllEnabled: mutationsEnabled,
@@ -562,7 +594,7 @@ class _ProjectDetailMovementsSection {
       children: [
         ..._movementCards(),
         AppSize.spaceXL.gap,
-        ProjectDetailTabFooter(
+        AppDetailTabFooter(
           seeAllLabel: seeAll,
           onSeeAll: () => context.push('/clients/$clientId/movements'),
           seeAllEnabled: true,

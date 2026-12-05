@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bnood/core/account/account_office_providers.dart';
 import 'package:bnood/core/services/config/theme/app_theme.dart';
 import 'package:bnood/core/ui/widgets/buttons/app_button.dart';
 import 'package:bnood/core/domain/ledger/ledger_entities.dart';
@@ -7,6 +8,7 @@ import 'package:bnood/core/ui/widgets/skeleton/skeleton.dart';
 import 'package:bnood/features/clients/presentation/models/client_detail_snapshot.dart';
 import 'package:bnood/features/projects/domain/project_detail_params.dart';
 import 'package:bnood/features/projects/presentation/providers/project_detail_provider.dart';
+import 'package:bnood/features/home/presentation/widgets/home_foundation_scope.dart';
 import 'package:bnood/features/home/presentation/widgets/home_section_header.dart';
 import 'package:bnood/features/projects/presentation/screens/project_detail_screen.dart';
 import 'package:bnood/l10n/app_localizations.dart';
@@ -206,8 +208,84 @@ void main() {
         tester.widget<AppButton>(seeAll).style,
         AppButtonStyle.text,
       );
+      final seeAllCenterX = tester.getRect(seeAll).center.dx;
+      final viewportCenterX =
+          tester.getRect(find.byType(Scaffold)).center.dx;
+      expect(seeAllCenterX, closeTo(viewportCenterX, 12));
     }
   });
+
+  testWidgets('manage permission shows overflow menu not grid delete', (
+    tester,
+  ) async {
+    final snap = _sampleSnapshot();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          officeAccountPermissionsProvider.overrideWithValue(
+            OfficeAccountPermissions.office(
+              const OfficeMembership(
+                id: 'o1',
+                name: 'Office',
+                readOnly: false,
+                permissionKeys: [
+                  OfficePermissionKeys.projectsManage,
+                  OfficePermissionKeys.clientMoney,
+                  OfficePermissionKeys.voucherCreate,
+                ],
+              ),
+            ),
+          ),
+          projectDetailProvider.overrideWith(() => _StubDetailNotifier(snap)),
+        ],
+        child: MaterialApp(
+          theme: AppFoundationTheme.light(),
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HomeFoundationScope(
+            child: const ProjectDetailScreen(clientId: 'c1', projectId: 'p1'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byKey(const Key('project_detail_overflow')), findsOneWidget);
+    expect(find.byKey(const Key('client_detail_action_archive')), findsOneWidget);
+    expect(find.byKey(const Key('client_detail_action_delete')), findsNothing);
+  });
+}
+
+ClientDetailSnapshot _sampleSnapshot() {
+  final now = DateTime.utc(2026, 11, 1);
+  return ClientDetailSnapshot(
+    client: Client(
+      id: 'c1',
+      workspaceId: 'w',
+      name: 'Tower B',
+      phone: '01012345678',
+      createdAt: now,
+      updatedAt: now,
+    ),
+    project: Project(
+      id: 'p1',
+      workspaceId: 'w',
+      clientId: 'c1',
+      name: 'Villa',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now,
+    ),
+    receivedPiastres: 50000,
+    spentPiastres: 80000,
+    estimatedProfitPiastres: null,
+    craftsmanPreviews: const [],
+    topItems: const [],
+    latestMovements: const [],
+  );
 }
 
 class _PendingDetailNotifier extends ProjectDetailNotifier {

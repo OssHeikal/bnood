@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/services/config/extensions/num_extensions.dart';
-import '../../../../core/services/config/theme/app_size.dart';
-import '../../../../core/ui/widgets/buttons/app_button.dart';
+import '../../services/config/extensions/num_extensions.dart';
+import '../../services/config/theme/app_size.dart';
+import 'buttons/app_button.dart';
 
-/// Footer actions for phone project-detail tabs.
+/// Centered footer actions for phone detail tabs (items, craftsmen, suppliers, movements).
 ///
-/// Assign/add uses filled [AppButton.primary]; see-all always uses [AppButton.text].
-class ProjectDetailTabFooter extends StatelessWidget {
-  const ProjectDetailTabFooter({
+/// Assign/add uses filled [AppButton.primary]; see-all uses [AppButton.text].
+class AppDetailTabFooter extends StatelessWidget {
+  const AppDetailTabFooter({
     super.key,
     this.filledActionLabel,
     this.onFilledAction,
@@ -38,7 +38,6 @@ class ProjectDetailTabFooter extends StatelessWidget {
         AppButton.primary(
           text: filledActionLabel!,
           onPressed: filledEnabled ? onFilledAction : null,
-          isExpanded: true,
         ),
       );
     }
@@ -48,18 +47,15 @@ class ProjectDetailTabFooter extends StatelessWidget {
     }
 
     children.add(
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: AppButton.text(
-          key: seeAllKey ?? const Key('project_detail_tab_see_all'),
-          text: seeAllLabel,
-          onPressed: seeAllEnabled ? onSeeAll : null,
-        ),
+      AppButton.text(
+        key: seeAllKey ?? const Key('detail_tab_see_all'),
+        text: seeAllLabel,
+        onPressed: seeAllEnabled ? onSeeAll : null,
       ),
     );
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: children,
     );
   }

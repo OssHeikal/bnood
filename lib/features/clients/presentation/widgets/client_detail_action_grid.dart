@@ -22,7 +22,7 @@ class ClientDetailActionGrid extends StatelessWidget {
     this.statementEnabled,
     this.onlineIdentityOnly = false,
     this.onDelete,
-    this.splitManagementRow = false,
+    this.fullWidthArchiveRow = false,
   });
 
   final VoidCallback onReceive;
@@ -34,7 +34,7 @@ class ClientDetailActionGrid extends StatelessWidget {
   final bool mutationsEnabled;
   final bool? statementEnabled;
   final bool onlineIdentityOnly;
-  final bool splitManagementRow;
+  final bool fullWidthArchiveRow;
 
   bool get _statementEnabled => statementEnabled ?? mutationsEnabled;
 
@@ -73,7 +73,7 @@ class ClientDetailActionGrid extends StatelessWidget {
         ],
       );
     }
-    if (splitManagementRow && !isArchived) {
+    if (fullWidthArchiveRow && !isArchived) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -117,34 +117,14 @@ class ClientDetailActionGrid extends StatelessWidget {
             ],
           ),
           AppSize.spaceSM.gap,
-          Row(
-            children: [
-              Expanded(
-                child: _ActionTile(
-                  key: const Key('client_detail_action_archive'),
-                  label: l10n.archive,
-                  tint: colors.onSurfaceMuted,
-                  tintBg: colors.surfaceSunken,
-                  icon: Assets.icons.archiveRestoreOutline,
-                  onPressed: onArchive,
-                  enabled: mutationsEnabled,
-                ),
-              ),
-              if (onDelete != null) ...[
-                AppSize.spaceSM.gap,
-                Expanded(
-                  child: _ActionTile(
-                    key: const Key('client_detail_action_delete'),
-                    label: l10n.delete,
-                    tint: colors.spend,
-                    tintBg: colors.errorBg,
-                    icon: Assets.icons.deleteSquareOutline,
-                    onPressed: onDelete!,
-                    enabled: mutationsEnabled,
-                  ),
-                ),
-              ],
-            ],
+          _ActionTile(
+            key: const Key('client_detail_action_archive'),
+            label: l10n.archive,
+            tint: colors.onSurfaceMuted,
+            tintBg: colors.surfaceSunken,
+            icon: Assets.icons.archiveRestoreOutline,
+            onPressed: onArchive,
+            enabled: mutationsEnabled,
           ),
         ],
       );
