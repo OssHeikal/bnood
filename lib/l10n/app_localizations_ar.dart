@@ -430,7 +430,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختار الصنايعية من دليلك العام لربطهم بهذا المشروع.';
 
   @override
-  String get engineerEstimatedProfitTitle => 'ربح تقديري';
+  String get engineerEstimatedProfitTitle => 'نسبة الإشراف';
 
   @override
   String get engineerFeeNoRate => 'بدون نسبة';
@@ -457,7 +457,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get engineerFeeSheetCaption =>
-      'ربح تقديري داخلي فقط؛ لا يُخصم من العهدة ولا ينشئ مستحقات على العميل، ولا يظهر في كشف حسابه أو ملف PDF. اترك النسبة فارغة لإلغاء الاحتساب.';
+      'نسبة إشراف داخلية فقط؛ لا يُخصم من العهدة ولا ينشئ مستحقات على العميل، ولا يظهر في كشف حسابه أو ملف PDF. اترك النسبة فارغة لإلغاء الاحتساب.';
 
   @override
   String get engineerFeePercentInvalid =>
