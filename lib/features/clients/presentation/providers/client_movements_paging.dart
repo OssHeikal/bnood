@@ -5,6 +5,7 @@ import '../../../../core/shared/pagination/pagination.dart';
 import 'package:bnood/features/vouchers/data/vouchers_riverpod.dart';
 import 'package:bnood/features/clients/presentation/models/client_detail_snapshot.dart';
 import 'package:bnood/features/clients/presentation/models/client_movements_filters.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 import 'package:bnood/features/clients/presentation/models/client_voucher_movement_lines.dart';
 
 const clientMovementsPageSize = 20;

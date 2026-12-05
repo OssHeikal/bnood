@@ -1,11 +1,11 @@
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
+
 enum ClientMovementsSort { dateDesc, dateAsc }
 
 extension ClientMovementsSortApi on ClientMovementsSort {
   String get apiValue =>
       this == ClientMovementsSort.dateAsc ? 'date_asc' : 'date_desc';
 }
-
-import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 
 class ClientMovementsFilters {
   const ClientMovementsFilters({

@@ -63,6 +63,7 @@ class VoucherLauncher {
       repo: container.read(vouchersRepositoryProvider),
     );
     container.read(voucherDraftProvider.notifier).state = draft;
+    if (!context.mounted) return;
     await _show(context);
   }
 
