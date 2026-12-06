@@ -1,5 +1,6 @@
 import 'package:bnood/core/services/config/theme/app_theme.dart';
 import 'package:bnood/features/clients/presentation/models/client_detail_snapshot.dart';
+import 'package:bnood/features/providers/data/app_provider_record.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_craftsman_row.dart';
 import 'package:bnood/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -98,6 +99,28 @@ void main() {
     final agreedLabel = tester.getRect(find.text('Agreed'));
     final agreedAmount = tester.getRect(find.textContaining('10,000 EGP'));
     expect(agreedAmount.left, closeTo(agreedLabel.left, 6));
+  });
+
+  testWidgets('supplier without trade shows singular type label AR', (
+    tester,
+  ) async {
+    const preview = ClientCraftsmanPreviewRow(
+      craftsmanId: 'sup1',
+      name: 'أحمد',
+      paidPiastres: 100_00,
+      agreedPiastres: null,
+      remainingPiastres: null,
+      accentKey: 'teal',
+      providerType: AppProviderType.supplier,
+    );
+    await pumpRow(
+      tester,
+      locale: const Locale('ar'),
+      preview: preview,
+      surface: const Size(320, 200),
+    );
+    expect(find.text('مورد'), findsOneWidget);
+    expect(find.text('موردين'), findsNothing);
   });
 
   testWidgets('three metrics equal columns AR narrow', (tester) async {

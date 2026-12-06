@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/domain/formatting/display_digits.dart';
 import '../../../../core/domain/formatting/see_all_label.dart';
 import '../../../../core/services/config/extensions/num_extensions.dart';
 import '../../../../core/services/config/theme/app_colors.dart';
+import '../../../../core/services/config/theme/app_shape.dart';
 import '../../../../core/services/config/theme/app_size.dart';
 import '../../../../core/ui/widgets/app_card.dart';
 import '../../../../core/ui/widgets/app_detail_tab_footer.dart';
 import '../../../../core/ui/widgets/app_fallback.dart';
+import '../../../../core/ui/widgets/app_pressable.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:bnood/features/clients/presentation/models/client_detail_snapshot.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_craftsman_row.dart';
@@ -39,6 +42,19 @@ class ProjectDetailProvidersTab extends StatefulWidget {
 
 class _ProjectDetailProvidersTabState extends State<ProjectDetailProvidersTab> {
   ProjectDetailProvidersSegment _segment = ProjectDetailProvidersSegment.all;
+
+  int get _craftsmenTotal =>
+      widget.data.craftsmenCount ?? widget.data.craftsmanPreviews.length;
+
+  int get _suppliersTotal =>
+      widget.data.suppliersCount ?? widget.data.supplierPreviews.length;
+
+  int get _allTotal => _craftsmenTotal + _suppliersTotal;
+
+  static String _chipLabel(String label, int count) {
+    if (count <= 0) return label;
+    return '$label ${DisplayDigits.formatInteger(count)}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,27 +98,44 @@ class _ProjectDetailProvidersTabState extends State<ProjectDetailProvidersTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<ProjectDetailProvidersSegment>(
-          segments: [
-            ButtonSegment(
-              value: ProjectDetailProvidersSegment.all,
-              label: Text(l10n.projectDetailProvidersSegmentAll),
-            ),
-            ButtonSegment(
-              value: ProjectDetailProvidersSegment.suppliers,
-              label: Text(l10n.projectDetailProvidersSegmentSuppliers),
-            ),
-            ButtonSegment(
-              value: ProjectDetailProvidersSegment.craftsmen,
-              label: Text(l10n.projectDetailProvidersSegmentCraftsmen),
-            ),
-          ],
-          selected: {_segment},
-          onSelectionChanged: widget.mutationsEnabled
-              ? (selection) {
-                  setState(() => _segment = selection.first);
-                }
-              : null,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Wrap(
+            spacing: AppSize.spaceSM,
+            runSpacing: AppSize.spaceSM,
+            children: [
+              _ProviderFilterChip(
+                key: const Key('project_detail_providers_filter_all'),
+                label: _chipLabel(l10n.projectDetailProvidersSegmentAll, _allTotal),
+                selected: _segment == ProjectDetailProvidersSegment.all,
+                onTap: () => setState(
+                  () => _segment = ProjectDetailProvidersSegment.all,
+                ),
+              ),
+              _ProviderFilterChip(
+                key: const Key('project_detail_providers_filter_suppliers'),
+                label: _chipLabel(
+                  l10n.projectDetailProvidersSegmentSuppliers,
+                  _suppliersTotal,
+                ),
+                selected: _segment == ProjectDetailProvidersSegment.suppliers,
+                onTap: () => setState(
+                  () => _segment = ProjectDetailProvidersSegment.suppliers,
+                ),
+              ),
+              _ProviderFilterChip(
+                key: const Key('project_detail_providers_filter_craftsmen'),
+                label: _chipLabel(
+                  l10n.projectDetailProvidersSegmentCraftsmen,
+                  _craftsmenTotal,
+                ),
+                selected: _segment == ProjectDetailProvidersSegment.craftsmen,
+                onTap: () => setState(
+                  () => _segment = ProjectDetailProvidersSegment.craftsmen,
+                ),
+              ),
+            ],
+          ),
         ),
         AppSize.spaceMD.gap,
         if (showCraftsmen) ...[
@@ -172,6 +205,66 @@ class _ProjectDetailProvidersTabState extends State<ProjectDetailProvidersTab> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _ProviderFilterChip extends StatelessWidget {
+  const _ProviderFilterChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final text = context.text;
+
+    return Material(
+      color: selected ? colors.primary : colors.surface,
+      shape: AppShape.superellipse(
+        radius: AppSize.radiusSM,
+        side: selected
+            ? BorderSide.none
+            : BorderSide(color: colors.outlineSubtle),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: AppPressable(
+        onPressed: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSize.buttonHeightSmall,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSize.spaceMD),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selected) ...[
+                  Icon(Icons.check, size: 16, color: colors.onPrimary),
+                  const SizedBox(width: AppSize.spaceXS),
+                ],
+                Text(
+                  label,
+                  style: text.bodyEmphasis.copyWith(
+                    color:
+                        selected ? colors.onPrimary : colors.onSurfaceMuted,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

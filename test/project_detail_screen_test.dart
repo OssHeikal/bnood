@@ -11,7 +11,6 @@ import 'package:bnood/features/projects/presentation/providers/project_detail_pr
 import 'package:bnood/features/home/presentation/widgets/home_foundation_scope.dart';
 import 'package:bnood/features/home/presentation/widgets/home_section_header.dart';
 import 'package:bnood/features/projects/presentation/screens/project_detail_screen.dart';
-import 'package:bnood/features/projects/presentation/widgets/project_detail_providers_tab.dart';
 import 'package:bnood/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,6 +173,11 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.byType(SegmentedButton), findsNothing);
+    expect(
+      find.byKey(const Key('project_detail_providers_filter_all')),
+      findsNothing,
+    );
     expect(
       find.descendant(of: tabBarFinder, matching: find.text('الحركات')),
       findsOneWidget,
@@ -215,11 +219,13 @@ void main() {
 
     tabController.animateTo(1);
     await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('project_detail_providers_filter_all')),
+      findsOneWidget,
+    );
+    expect(find.byType(SegmentedButton), findsNothing);
     await tester.tap(
-      find.descendant(
-        of: find.byType(SegmentedButton<ProjectDetailProvidersSegment>),
-        matching: find.text('صنايعية'),
-      ),
+      find.byKey(const Key('project_detail_providers_filter_craftsmen')),
     );
     await tester.pumpAndSettle();
     await expectCenteredSeeAll(
@@ -235,8 +241,10 @@ void main() {
     tabController.animateTo(3);
     await tester.pumpAndSettle();
     expect(find.text('رفع صور'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
     expect(
-      tester.widget<AppButton>(find.byKey(const Key('project_detail_bottom_primary'))).onPressed,
+      tester.widget<FloatingActionButton>(find.byType(FloatingActionButton))
+          .onPressed,
       isNull,
     );
   });

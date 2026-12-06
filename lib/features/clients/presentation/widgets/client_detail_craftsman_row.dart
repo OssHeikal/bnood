@@ -34,7 +34,7 @@ class ClientDetailCraftsmanRow extends StatelessWidget {
     final isSupplier = preview.providerType == AppProviderType.supplier;
     final meta = preview.trade?.trim().isNotEmpty == true
         ? preview.trade!
-        : (isSupplier ? l10n.suppliers : l10n.craftsman);
+        : (isSupplier ? l10n.supplier : l10n.craftsman);
     final hasAgreed = preview.agreedPiastres != null;
     final onlineOnly = preview.onlineAgreementsOnly;
     final detailRoute = onlineOnly
