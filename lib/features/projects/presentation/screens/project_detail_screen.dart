@@ -29,7 +29,6 @@ import 'package:bnood/features/clients/presentation/models/client_detail_snapsho
 import 'package:bnood/features/clients/presentation/sheets/craftsman_assignments_sheet.dart';
 import 'package:bnood/features/clients/presentation/sheets/engineer_edit_sheet.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_action_grid.dart';
-import 'package:bnood/features/clients/presentation/widgets/client_detail_linked_providers_section.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_engineer_card.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_item_row.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_detail_loading_skeleton.dart';
@@ -37,6 +36,8 @@ import 'package:bnood/features/clients/presentation/widgets/client_detail_stat_g
 import 'package:bnood/features/projects/presentation/actions/project_mutation_actions.dart';
 import '../../../../core/ui/widgets/app_detail_tab_footer.dart';
 import 'package:bnood/features/projects/presentation/widgets/project_detail_movements_tab.dart';
+import 'package:bnood/features/projects/presentation/widgets/project_detail_photos_tab.dart';
+import 'package:bnood/features/projects/presentation/widgets/project_detail_providers_tab.dart';
 import 'project_detail_phone_layout.dart';
 
 class ProjectDetailScreen extends ConsumerWidget {
@@ -312,85 +313,13 @@ class _ProjectDetailBody extends ConsumerWidget {
       ],
     ];
 
-    final craftsmenSeeAll = seeAllLabelWithCount(
-      l10n,
-      sectionSeeAllCount(total: data.craftsmenCount, visibleLength: data.craftsmanPreviews.length),
-    );
-    final suppliersSeeAll = seeAllLabelWithCount(
-      l10n,
-      sectionSeeAllCount(total: data.suppliersCount, visibleLength: data.supplierPreviews.length),
-    );
-
-    final craftsmenSection = ClientDetailLinkedProvidersSection(
-      title: l10n.craftsmen,
-      assignLabel: l10n.assignCraftsmen,
-      emptyTitle: l10n.clientDetailNoCraftsmen,
-      emptyDescription: l10n.clientDetailCraftsmenEmptyDescription,
-      seeAllRoute: '/clients/$clientId/craftsmen',
-      previews: data.craftsmanPreviews,
+    final providersPhoneTab = ProjectDetailProvidersTab(
+      clientId: clientId,
+      data: data,
       localeCode: localeCode,
       mutationsEnabled: mutationsEnabled,
-      onAssign: openAssignments,
-      totalCount: data.craftsmenCount,
-    );
-
-    final suppliersSection = ClientDetailLinkedProvidersSection(
-      title: l10n.suppliers,
-      assignLabel: l10n.assignSuppliers,
-      emptyTitle: l10n.clientDetailNoSuppliers,
-      emptyDescription: l10n.clientDetailSuppliersEmptyDescription,
-      seeAllRoute: '/clients/$clientId/suppliers',
-      previews: data.supplierPreviews,
-      localeCode: localeCode,
-      mutationsEnabled: mutationsEnabled,
-      onAssign: openSupplierAssignments,
-      totalCount: data.suppliersCount,
-    );
-
-    final craftsmenPhoneTab = ClientDetailLinkedProvidersSection(
-      title: l10n.craftsmen,
-      assignLabel: l10n.assignCraftsmen,
-      emptyTitle: l10n.clientDetailNoCraftsmen,
-      emptyDescription: l10n.clientDetailCraftsmenEmptyDescription,
-      seeAllRoute: '/clients/$clientId/craftsmen',
-      previews: data.craftsmanPreviews,
-      localeCode: localeCode,
-      mutationsEnabled: mutationsEnabled,
-      onAssign: openAssignments,
-      totalCount: data.craftsmenCount,
-      tabBodyMode: true,
-      footer: AppDetailTabFooter(
-        filledActionLabel: mutationsEnabled ? l10n.assignCraftsmen : null,
-        onFilledAction: openAssignments,
-        filledEnabled: mutationsEnabled,
-        seeAllLabel: craftsmenSeeAll,
-        onSeeAll: () => context.push('/clients/$clientId/craftsmen'),
-        seeAllEnabled: mutationsEnabled,
-        seeAllKey: const Key('project_detail_tab_see_all_craftsmen'),
-      ),
-    );
-
-    final suppliersPhoneTab = ClientDetailLinkedProvidersSection(
-      title: l10n.suppliers,
-      assignLabel: l10n.assignSuppliers,
-      emptyTitle: l10n.clientDetailNoSuppliers,
-      emptyDescription: l10n.clientDetailSuppliersEmptyDescription,
-      seeAllRoute: '/clients/$clientId/suppliers',
-      previews: data.supplierPreviews,
-      localeCode: localeCode,
-      mutationsEnabled: mutationsEnabled,
-      onAssign: openSupplierAssignments,
-      totalCount: data.suppliersCount,
-      tabBodyMode: true,
-      footer: AppDetailTabFooter(
-        filledActionLabel: mutationsEnabled ? l10n.assignSuppliers : null,
-        onFilledAction: openSupplierAssignments,
-        filledEnabled: mutationsEnabled,
-        seeAllLabel: suppliersSeeAll,
-        onSeeAll: () => context.push('/clients/$clientId/suppliers'),
-        seeAllEnabled: mutationsEnabled,
-        seeAllKey: const Key('project_detail_tab_see_all_suppliers'),
-      ),
+      onAssignCraftsmen: openAssignments,
+      onAssignSuppliers: openSupplierAssignments,
     );
 
     final itemsTab = _ProjectDetailItemsSection(
@@ -424,20 +353,40 @@ class _ProjectDetailBody extends ConsumerWidget {
       final phoneHeader = [...scrollHeader, AppSize.spaceLG.gap];
       return ProjectDetailPhoneLayout(
         headerChildren: phoneHeader,
-        tabLabels: [l10n.navItems, l10n.craftsmen, l10n.suppliers, l10n.movements],
+        tabLabels: [
+          l10n.navItems,
+          l10n.projectDetailTabProviders,
+          l10n.movements,
+          l10n.projectDetailTabPhotos,
+        ],
         itemsTab: itemsTab.buildPhoneTab(context),
-        craftsmenTab: craftsmenPhoneTab,
-        suppliersTab: suppliersPhoneTab,
+        providersTab: providersPhoneTab,
         movementsTab: onlineLedgerFallback ?? movementsSection.buildPhoneTab(context),
+        photosTab: const ProjectDetailPhotosTab(),
+        newVoucherLabel: l10n.projectDetailNewVoucher,
+        uploadPhotosLabel: l10n.projectDetailUploadPhotos,
+        newVoucherEnabled: canCreateVoucher && !data.onlineIdentityOnly,
+        onNewVoucher: () => openVoucher('spend'),
       );
     }
+
+    final providersTablet = ProjectDetailProvidersTab(
+      clientId: clientId,
+      data: data,
+      localeCode: localeCode,
+      mutationsEnabled: mutationsEnabled,
+      onAssignCraftsmen: openAssignments,
+      onAssignSuppliers: openSupplierAssignments,
+    );
 
     final summary = <Widget>[
       ...scrollHeader,
       AppSize.spaceXL.gap,
-      craftsmenSection,
+      providersTablet,
       AppSize.spaceXL.gap,
-      suppliersSection,
+      HomeSectionHeader(title: l10n.projectDetailTabPhotos),
+      AppSize.spaceSM.gap,
+      const ProjectDetailPhotosTab(),
     ];
 
     final ledger = <Widget>[

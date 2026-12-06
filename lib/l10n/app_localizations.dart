@@ -200,6 +200,60 @@ abstract class AppLocalizations {
   /// **'Items'**
   String get navItems;
 
+  /// No description provided for @projectDetailTabProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers & craftsmen'**
+  String get projectDetailTabProviders;
+
+  /// No description provided for @projectDetailTabPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get projectDetailTabPhotos;
+
+  /// No description provided for @projectDetailProvidersSegmentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get projectDetailProvidersSegmentAll;
+
+  /// No description provided for @projectDetailProvidersSegmentSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get projectDetailProvidersSegmentSuppliers;
+
+  /// No description provided for @projectDetailProvidersSegmentCraftsmen.
+  ///
+  /// In en, this message translates to:
+  /// **'Craftsmen'**
+  String get projectDetailProvidersSegmentCraftsmen;
+
+  /// No description provided for @projectDetailNewVoucher.
+  ///
+  /// In en, this message translates to:
+  /// **'New voucher'**
+  String get projectDetailNewVoucher;
+
+  /// No description provided for @projectDetailUploadPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photos'**
+  String get projectDetailUploadPhotos;
+
+  /// No description provided for @projectDetailPhotosEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet'**
+  String get projectDetailPhotosEmptyTitle;
+
+  /// No description provided for @projectDetailPhotosEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Project photos will appear here. Upload is coming soon.'**
+  String get projectDetailPhotosEmptyDescription;
+
   /// No description provided for @navAdd.
   ///
   /// In en, this message translates to:

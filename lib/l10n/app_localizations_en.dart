@@ -61,6 +61,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navItems => 'Items';
 
   @override
+  String get projectDetailTabProviders => 'Suppliers & craftsmen';
+
+  @override
+  String get projectDetailTabPhotos => 'Photos';
+
+  @override
+  String get projectDetailProvidersSegmentAll => 'All';
+
+  @override
+  String get projectDetailProvidersSegmentSuppliers => 'Suppliers';
+
+  @override
+  String get projectDetailProvidersSegmentCraftsmen => 'Craftsmen';
+
+  @override
+  String get projectDetailNewVoucher => 'New voucher';
+
+  @override
+  String get projectDetailUploadPhotos => 'Upload photos';
+
+  @override
+  String get projectDetailPhotosEmptyTitle => 'No photos yet';
+
+  @override
+  String get projectDetailPhotosEmptyDescription =>
+      'Project photos will appear here. Upload is coming soon.';
+
+  @override
   String get navAdd => 'New';
 
   @override

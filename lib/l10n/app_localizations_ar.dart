@@ -61,6 +61,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navItems => 'البنود';
 
   @override
+  String get projectDetailTabProviders => 'الموردين والصنايعية';
+
+  @override
+  String get projectDetailTabPhotos => 'الصور';
+
+  @override
+  String get projectDetailProvidersSegmentAll => 'الكل';
+
+  @override
+  String get projectDetailProvidersSegmentSuppliers => 'موردين';
+
+  @override
+  String get projectDetailProvidersSegmentCraftsmen => 'صنايعية';
+
+  @override
+  String get projectDetailNewVoucher => 'سند جديد';
+
+  @override
+  String get projectDetailUploadPhotos => 'رفع صور';
+
+  @override
+  String get projectDetailPhotosEmptyTitle => 'مفيش صور لسه';
+
+  @override
+  String get projectDetailPhotosEmptyDescription =>
+      'صور المشروع هتظهر هنا. الرفع قريبًا.';
+
+  @override
   String get navAdd => 'جديد';
 
   @override

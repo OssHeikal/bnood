@@ -11,6 +11,7 @@ import 'package:bnood/features/projects/presentation/providers/project_detail_pr
 import 'package:bnood/features/home/presentation/widgets/home_foundation_scope.dart';
 import 'package:bnood/features/home/presentation/widgets/home_section_header.dart';
 import 'package:bnood/features/projects/presentation/screens/project_detail_screen.dart';
+import 'package:bnood/features/projects/presentation/widgets/project_detail_providers_tab.dart';
 import 'package:bnood/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -167,15 +168,18 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: tabBarFinder, matching: find.text('صنايعية')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: tabBarFinder, matching: find.text('موردين')),
+      find.descendant(
+        of: tabBarFinder,
+        matching: find.text('الموردين والصنايعية'),
+      ),
       findsOneWidget,
     );
     expect(
       find.descendant(of: tabBarFinder, matching: find.text('الحركات')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: tabBarFinder, matching: find.text('الصور')),
       findsOneWidget,
     );
 
@@ -189,20 +193,11 @@ void main() {
       findsWidgets,
     );
 
-    const tabSeeAllKeys = [
-      Key('project_detail_tab_see_all_items'),
-      Key('project_detail_tab_see_all_craftsmen'),
-      Key('project_detail_tab_see_all_suppliers'),
-      Key('project_detail_tab_see_all_movements'),
-    ];
-    final tabController = DefaultTabController.of(
-      tester.element(tabBarFinder),
-    );
-    for (var i = 0; i < tabSeeAllKeys.length; i++) {
-      tabController.animateTo(i);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      final seeAll = find.byKey(tabSeeAllKeys[i]);
+    final tabController = tabBar.controller!;
+    expect(find.text('سند جديد'), findsOneWidget);
+
+    Future<void> expectCenteredSeeAll(Key key) async {
+      final seeAll = find.byKey(key);
       expect(seeAll, findsOneWidget);
       expect(
         tester.widget<AppButton>(seeAll).style,
@@ -213,6 +208,37 @@ void main() {
           tester.getRect(find.byType(Scaffold)).center.dx;
       expect(seeAllCenterX, closeTo(viewportCenterX, 12));
     }
+
+    tabController.animateTo(0);
+    await tester.pumpAndSettle();
+    await expectCenteredSeeAll(const Key('project_detail_tab_see_all_items'));
+
+    tabController.animateTo(1);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<ProjectDetailProvidersSegment>),
+        matching: find.text('صنايعية'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectCenteredSeeAll(
+      const Key('project_detail_tab_see_all_craftsmen'),
+    );
+
+    tabController.animateTo(2);
+    await tester.pumpAndSettle();
+    await expectCenteredSeeAll(
+      const Key('project_detail_tab_see_all_movements'),
+    );
+
+    tabController.animateTo(3);
+    await tester.pumpAndSettle();
+    expect(find.text('رفع صور'), findsOneWidget);
+    expect(
+      tester.widget<AppButton>(find.byKey(const Key('project_detail_bottom_primary'))).onPressed,
+      isNull,
+    );
   });
 
   testWidgets('manage permission shows overflow menu not grid delete', (

@@ -3,129 +3,207 @@ import 'package:flutter/material.dart';
 import '../../../../core/services/config/theme/app_colors.dart';
 import '../../../../core/services/config/theme/app_size.dart';
 import '../../../../core/ui/layout/app_layout.dart';
+import '../../../../core/ui/widgets/buttons/app_button.dart';
 
 /// Phone-only project detail: scroll-away summary header + pinned [TabBar].
-class ProjectDetailPhoneLayout extends StatelessWidget {
+class ProjectDetailPhoneLayout extends StatefulWidget {
   const ProjectDetailPhoneLayout({
     super.key,
     required this.headerChildren,
     required this.tabLabels,
     required this.itemsTab,
-    required this.craftsmenTab,
-    required this.suppliersTab,
+    required this.providersTab,
     required this.movementsTab,
+    required this.photosTab,
+    required this.newVoucherLabel,
+    required this.uploadPhotosLabel,
+    required this.onNewVoucher,
+    required this.newVoucherEnabled,
   });
 
   final List<Widget> headerChildren;
   final List<String> tabLabels;
   final Widget itemsTab;
-  final Widget craftsmenTab;
-  final Widget suppliersTab;
+  final Widget providersTab;
   final Widget movementsTab;
+  final Widget photosTab;
+  final String newVoucherLabel;
+  final String uploadPhotosLabel;
+  final VoidCallback onNewVoucher;
+  final bool newVoucherEnabled;
 
   static const tabBarHeight = AppSize.fieldHeight;
 
+  static const photosTabIndex = 3;
+
+  static double bottomPrimaryReserve(BuildContext context) {
+    return AppSize.fieldHeight +
+        AppSize.spaceSM +
+        AppSize.spaceMD +
+        MediaQuery.paddingOf(context).bottom;
+  }
+
+  @override
+  State<ProjectDetailPhoneLayout> createState() =>
+      _ProjectDetailPhoneLayoutState();
+}
+
+class _ProjectDetailPhoneLayoutState extends State<ProjectDetailPhoneLayout>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 4, vsync: this)
+      ..addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    assert(tabLabels.length == 4, 'Expected 4 tab labels');
+    assert(widget.tabLabels.length == 4, 'Expected 4 tab labels');
     final colors = context.colors;
     final textTheme = context.text;
     final gutter = context.pageGutter;
     const dividerHeight = 1.0;
-    final barBodyHeight = tabBarHeight - dividerHeight;
+    final barBodyHeight = ProjectDetailPhoneLayout.tabBarHeight - dividerHeight;
+    final bottomReserve = ProjectDetailPhoneLayout.bottomPrimaryReserve(context);
+    final onPhotosTab =
+        _tabController.index == ProjectDetailPhoneLayout.photosTabIndex;
 
-    return DefaultTabController(
-      length: 4,
-      child: NestedScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(gutter, 0, gutter, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: headerChildren,
-                ),
-              ),
-            ),
-            SliverOverlapAbsorber(
-              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-              sliver: SliverPersistentHeader(
-                pinned: true,
-                delegate: _PinnedTabBarHeader(
-                  height: tabBarHeight,
-                  child: ColoredBox(
-                    color: colors.canvas,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: NestedScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            headerSliverBuilder: (context, innerBoxIsScrolled) {
+              return [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(gutter, 0, gutter, 0),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          height: barBodyHeight,
-                          child: TabBar(
-                            isScrollable: false,
-                            tabAlignment: TabAlignment.fill,
-                            dividerHeight: 0,
-                            indicatorSize: TabBarIndicatorSize.label,
-                            indicatorWeight: 3,
-                            splashFactory: NoSplash.splashFactory,
-                            overlayColor: WidgetStateProperty.all(
-                              colors.primary.withValues(alpha: 0.08),
-                            ),
-                            indicatorColor: colors.primary,
-                            labelColor: colors.primaryDark,
-                            unselectedLabelColor: colors.onSurfaceMuted,
-                            labelStyle: textTheme.caption.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
-                            unselectedLabelStyle: textTheme.caption.copyWith(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 13,
-                            ),
-                            tabs: [
-                              for (final label in tabLabels) Tab(text: label),
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          height: dividerHeight,
-                          thickness: dividerHeight,
-                          color: colors.outlineSubtle,
-                        ),
-                      ],
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: widget.headerChildren,
                     ),
                   ),
                 ),
-              ),
+                SliverOverlapAbsorber(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    context,
+                  ),
+                  sliver: SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _PinnedTabBarHeader(
+                      height: ProjectDetailPhoneLayout.tabBarHeight,
+                      child: ColoredBox(
+                        color: colors.canvas,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              height: barBodyHeight,
+                              child: TabBar(
+                                controller: _tabController,
+                                isScrollable: false,
+                                tabAlignment: TabAlignment.fill,
+                                dividerHeight: 0,
+                                indicatorSize: TabBarIndicatorSize.label,
+                                indicatorWeight: 3,
+                                splashFactory: NoSplash.splashFactory,
+                                overlayColor: WidgetStateProperty.all(
+                                  colors.primary.withValues(alpha: 0.08),
+                                ),
+                                indicatorColor: colors.primary,
+                                labelColor: colors.primaryDark,
+                                unselectedLabelColor: colors.onSurfaceMuted,
+                                labelStyle: textTheme.caption.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                                unselectedLabelStyle: textTheme.caption.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 13,
+                                ),
+                                tabs: [
+                                  for (final label in widget.tabLabels)
+                                    Tab(text: label),
+                                ],
+                              ),
+                            ),
+                            Divider(
+                              height: dividerHeight,
+                              thickness: dividerHeight,
+                              color: colors.outlineSubtle,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ];
+            },
+            body: TabBarView(
+              controller: _tabController,
+              children: [
+                _ProjectDetailTabScroll(
+                  storageKey: 'project_detail_tab_items',
+                  horizontalGutter: gutter,
+                  extraBottomPadding: bottomReserve,
+                  child: widget.itemsTab,
+                ),
+                _ProjectDetailTabScroll(
+                  storageKey: 'project_detail_tab_providers',
+                  horizontalGutter: gutter,
+                  extraBottomPadding: bottomReserve,
+                  child: widget.providersTab,
+                ),
+                _ProjectDetailTabScroll(
+                  storageKey: 'project_detail_tab_movements',
+                  horizontalGutter: gutter,
+                  extraBottomPadding: bottomReserve,
+                  child: widget.movementsTab,
+                ),
+                _ProjectDetailTabScroll(
+                  storageKey: 'project_detail_tab_photos',
+                  horizontalGutter: gutter,
+                  extraBottomPadding: bottomReserve,
+                  child: widget.photosTab,
+                ),
+              ],
             ),
-          ];
-        },
-        body: TabBarView(
-          children: [
-            _ProjectDetailTabScroll(
-              storageKey: 'project_detail_tab_items',
-              horizontalGutter: gutter,
-              child: itemsTab,
-            ),
-            _ProjectDetailTabScroll(
-              storageKey: 'project_detail_tab_craftsmen',
-              horizontalGutter: gutter,
-              child: craftsmenTab,
-            ),
-            _ProjectDetailTabScroll(
-              storageKey: 'project_detail_tab_suppliers',
-              horizontalGutter: gutter,
-              child: suppliersTab,
-            ),
-            _ProjectDetailTabScroll(
-              storageKey: 'project_detail_tab_movements',
-              horizontalGutter: gutter,
-              child: movementsTab,
-            ),
-          ],
+          ),
         ),
-      ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              gutter,
+              AppSize.spaceSM,
+              gutter,
+              AppSize.spaceMD,
+            ),
+            child: AppButton.primary(
+              key: const Key('project_detail_bottom_primary'),
+              text: onPhotosTab
+                  ? widget.uploadPhotosLabel
+                  : widget.newVoucherLabel,
+              onPressed: onPhotosTab
+                  ? null
+                  : widget.newVoucherEnabled
+                      ? widget.onNewVoucher
+                      : null,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -134,16 +212,17 @@ class _ProjectDetailTabScroll extends StatelessWidget {
   const _ProjectDetailTabScroll({
     required this.storageKey,
     required this.horizontalGutter,
+    required this.extraBottomPadding,
     required this.child,
   });
 
   final String storageKey;
   final double horizontalGutter;
+  final double extraBottomPadding;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
     return Builder(
       builder: (context) {
         return CustomScrollView(
@@ -158,7 +237,7 @@ class _ProjectDetailTabScroll extends StatelessWidget {
                 horizontalGutter,
                 AppSize.spaceMD,
                 horizontalGutter,
-                AppSize.spaceMD + bottom,
+                AppSize.spaceMD + extraBottomPadding,
               ),
               sliver: SliverToBoxAdapter(child: child),
             ),
