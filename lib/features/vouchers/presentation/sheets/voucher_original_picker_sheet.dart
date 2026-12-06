@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/domain/formatting/display_digits.dart';
+import '../../../../core/utils/extensions/bidi_isolate.dart';
 import '../../../../core/domain/money/remote_money_format.dart';
 import '../../../../core/services/config/extensions/num_extensions.dart';
 import '../../../../core/services/config/theme/app_colors.dart';
@@ -392,21 +393,35 @@ class _OriginalVoucherCard extends StatelessWidget {
         : voucher.description?.trim().isNotEmpty == true
         ? voucher.description!.trim()
         : dateLabel;
+    final provider = voucher.providerName?.trim();
+    final metaParts = <String>[
+      if (provider != null && provider.isNotEmpty) provider,
+      dateLabel,
+    ];
+    final showOriginalAmount = voucher.amountMinor != row.returnableMinor;
+    final subtleBorder = colors.outlineSubtle.withValues(alpha: 0.85);
 
     return Opacity(
       opacity: enabled ? 1 : 0.45,
       child: AppCard(
+        shadow: const [],
         padding: const EdgeInsets.all(AppSize.spaceMD),
+        radius: AppSize.cardRadius,
+        background: selected ? colors.primaryTint : colors.surface,
+        borderColor: selected ? colors.primary : subtleBorder,
+        borderWidth: AppSize.borderWidthHairline * 2,
         onTap: onTap,
-        borderColor: selected ? colors.primary : null,
-        borderWidth: selected ? AppSize.borderWidthHairline * 2 : 0,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSize.spaceXS,
           children: [
-                  Text(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
                     title,
-                    style: text.bodyEmphasis.copyWith(
+                    style: text.cardTitle.copyWith(
                       color: enabled
                           ? colors.onSurface
                           : colors.onSurfaceMuted,
@@ -414,58 +429,42 @@ class _OriginalVoucherCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (voucher.providerName != null &&
-                      voucher.providerName!.trim().isNotEmpty)
+                ),
+                AppSize.spaceSM.gap,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 2,
+                  children: [
+                    AppAmount(
+                      piastres: row.returnableMinor,
+                      role: AppAmountRole.receive,
+                      size: AppAmountSize.small,
+                      localeCode: localeCode,
+                    ),
                     Text(
-                      voucher.providerName!.trim(),
+                      l10n.voucherAvailableToReturn,
                       style: text.caption.copyWith(
                         color: colors.onSurfaceMuted,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
                     ),
-                  Text(
-                    dateLabel,
-                    style: text.caption.copyWith(
-                      color: colors.onSurfaceMuted,
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.voucherOriginalAmountLabel,
-                          style: text.caption.copyWith(
-                            color: colors.onSurfaceMuted,
-                          ),
-                        ),
-                      ),
-                      AppAmount(
-                        piastres: voucher.amountMinor,
-                        role: AppAmountRole.spend,
-                        size: AppAmountSize.small,
-                        localeCode: localeCode,
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.voucherAvailableToReturn,
-                          style: text.bodyEmphasis.copyWith(
-                            color: enabled ? colors.primary : colors.muted,
-                          ),
-                        ),
-                      ),
-                      AppAmount(
-                        piastres: row.returnableMinor,
-                        role: AppAmountRole.receive,
-                        size: AppAmountSize.small,
-                        localeCode: localeCode,
-                      ),
-                    ],
-                  ),
+                  ],
+                ),
+              ],
+            ),
+            Text(
+              metaParts.join(' · '),
+              style: text.caption.copyWith(color: colors.onSurfaceMuted),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (showOriginalAmount)
+              Text(
+                '${l10n.voucherOriginalAmountLabel} '
+                '${LtrIsolate.isolate(AppAmount.format(piastres: voucher.amountMinor, localeCode: localeCode))}',
+                style: text.caption.copyWith(color: colors.onSurfaceMuted),
+              ),
           ],
         ),
       ),
