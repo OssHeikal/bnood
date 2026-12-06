@@ -1,3 +1,4 @@
+import 'package:bnood/core/media/app_media_voucher_receipt_upload.dart';
 import 'package:bnood/features/vouchers/data/vouchers_api.dart';
 import 'package:bnood/features/vouchers/data/app_voucher_receipt.dart';
 import 'package:bnood/features/vouchers/data/app_voucher_record.dart';
@@ -5,9 +6,13 @@ import 'package:bnood/features/vouchers/domain/voucher_return_amount.dart'
     as return_cap;
 
 class VouchersRepository {
-  VouchersRepository(this._api);
+  VouchersRepository(
+    this._api, {
+    AppMediaVoucherReceiptUpload? receiptMediaUpload,
+  }) : _receiptMediaUpload = receiptMediaUpload ?? AppMediaVoucherReceiptUpload();
 
   final VouchersApi _api;
+  final AppMediaVoucherReceiptUpload _receiptMediaUpload;
 
   Future<VouchersListPage> listVouchers({
     String? q,
@@ -149,10 +154,9 @@ class VouchersRepository {
     required String voucherId,
     required String filePath,
     required String filename,
-  }) => _api.uploadVoucherReceipt(
+  }) => _receiptMediaUpload.upload(
     voucherId: voucherId,
     filePath: filePath,
-    filename: filename,
   );
 
   Future<List<int>> downloadReceiptBytes(String receiptId) =>

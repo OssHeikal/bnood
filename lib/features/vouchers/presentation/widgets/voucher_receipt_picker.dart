@@ -1,76 +1,32 @@
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:image_picker_android/image_picker_android.dart';
-import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
+import 'package:bnood/core/media/app_media_picker.dart';
 import 'package:bnood/l10n/app_localizations.dart';
 
-/// Voucher receipt sources via [image_picker] (camera / system gallery picker only).
-class VoucherReceiptPicker {
-  VoucherReceiptPicker({ImagePicker? picker})
-    : _picker = picker ?? ImagePicker();
+export 'package:bnood/core/media/app_media_picker.dart'
+    show AppMediaPickException, AppMediaPicker;
 
-  final ImagePicker _picker;
-  static var _androidPhotoPickerConfigured = false;
+/// Voucher receipt sources via shared [AppMediaPicker].
+class VoucherReceiptPicker {
+  VoucherReceiptPicker({AppMediaPicker? picker})
+    : _picker = picker ?? AppMediaPicker();
+
+  final AppMediaPicker _picker;
 
   static void configureAndroidPhotoPicker() {
-    if (_androidPhotoPickerConfigured) {
-      return;
-    }
-    final impl = ImagePickerPlatform.instance;
-    if (impl is ImagePickerAndroid) {
-      impl.useAndroidPhotoPicker = true;
-    }
-    _androidPhotoPickerConfigured = true;
+    AppMediaPicker.configureAndroidPhotoPicker();
   }
 
-  /// Camera permission is requested by the platform when this runs; user cancel → null.
-  Future<XFile?> pickCamera({int imageQuality = 85}) async {
-    try {
-      return await _picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: imageQuality,
-        requestFullMetadata: false,
-      );
-    } on PlatformException catch (e) {
-      throw VoucherReceiptPickException(e);
-    }
-  }
+  Future<XFile?> pickCamera({int imageQuality = 85}) =>
+      _picker.pickCamera(imageQuality: imageQuality);
 
-  /// Uses the system photo picker / scoped gallery intent; no broad storage permission.
-  Future<List<XFile>> pickGallery({int imageQuality = 85}) async {
-    configureAndroidPhotoPicker();
-    try {
-      return await _picker.pickMultiImage(
-        imageQuality: imageQuality,
-        requestFullMetadata: false,
-      );
-    } on PlatformException catch (e) {
-      throw VoucherReceiptPickException(e);
-    }
-  }
+  Future<List<XFile>> pickGallery({int imageQuality = 85}) =>
+      _picker.pickGallery(imageQuality: imageQuality);
 
-  /// Android low-memory kill recovery; safe to call once when opening the voucher sheet.
-  Future<List<XFile>> recoverLostData() async {
-    final response = await _picker.retrieveLostData();
-    if (response.isEmpty) {
-      return const [];
-    }
-    if (response.exception != null) {
-      throw VoucherReceiptPickException(response.exception!);
-    }
-    return response.files ?? const [];
-  }
+  Future<List<XFile>> recoverLostData() => _picker.recoverLostData();
 }
 
-class VoucherReceiptPickException implements Exception {
-  VoucherReceiptPickException(this.platform);
-
-  final PlatformException platform;
-
-  @override
-  String toString() => 'VoucherReceiptPickException(${platform.code})';
-}
+typedef VoucherReceiptPickException = AppMediaPickException;
 
 String voucherReceiptPickUserMessage(
   AppLocalizations l10n,

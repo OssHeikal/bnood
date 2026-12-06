@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/media/app_media_compress.dart';
 import '../../../../core/network/api/auth_api_exception.dart';
 import 'package:bnood/features/vouchers/data/app_voucher_receipt.dart';
 import 'package:bnood/features/vouchers/data/vouchers_repository.dart';
-import 'package:bnood/features/vouchers/presentation/widgets/receipt_image_compress.dart';
 import 'package:bnood/features/vouchers/presentation/widgets/voucher_sheet_receipt.dart';
 
 String _extensionForMime(String mime) {
@@ -51,18 +51,12 @@ Future<AppVoucherReceipt> _uploadCompressedReceipt({
   required VouchersRepository repo,
   required String voucherId,
   required VoucherSheetReceipt row,
-}) async {
-  ReceiptPreparedUpload? prepared;
-  try {
-    prepared = await prepareReceiptImageForUpload(row.localPath);
-    return await repo.uploadVoucherReceipt(
-      voucherId: voucherId,
-      filePath: prepared.path,
-      filename: p.basename(prepared.path),
-    );
-  } finally {
-    await prepared?.dispose();
-  }
+}) {
+  return repo.uploadVoucherReceipt(
+    voucherId: voucherId,
+    filePath: row.localPath,
+    filename: p.basename(row.localPath),
+  );
 }
 
 Future<List<VoucherSheetReceipt>> uploadPendingReceipts({
@@ -88,7 +82,7 @@ Future<List<VoucherSheetReceipt>> uploadPendingReceipts({
     } on AuthApiException {
       next.add(row);
       rethrow;
-    } on ReceiptImageCompressionException {
+    } on AppMediaCompressionException {
       next.add(row);
       rethrow;
     }
@@ -126,7 +120,7 @@ uploadPendingReceiptsBestEffort({
       failed++;
       lastError = e;
       next.add(row);
-    } on ReceiptImageCompressionException catch (e) {
+    } on AppMediaCompressionException catch (e) {
       failed++;
       lastError = e;
       next.add(row);

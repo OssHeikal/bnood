@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:bnood/core/media/app_media_api.dart';
+import 'package:bnood/core/media/app_media_uploader.dart';
+import 'package:bnood/core/media/app_media_voucher_receipt_upload.dart';
 import 'package:bnood/features/vouchers/data/vouchers_api.dart';
 import 'package:bnood/features/vouchers/data/vouchers_repository.dart';
 import 'package:bnood/features/vouchers/presentation/widgets/receipt_image_compress.dart';
@@ -47,18 +50,40 @@ void main() {
     final source = File('${dir.path}/camera.jpg')..writeAsBytesSync(noisy);
 
     int? postedLength;
-    final api = _vouchersApi((options) async {
-      if (options.method == 'POST' && options.uri.path.contains('/receipts')) {
-        final form = options.data as FormData;
-        final part = form.files.first.value;
-        postedLength = part.length;
+    const assetId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+    final store = FakeSessionStore(token: 'tok');
+    final dio = createAppDio(store);
+    dio.httpClientAdapter = ScriptedDioAdapter((options) async {
+      final path = options.uri.path;
+      if (options.method == 'POST' && path.endsWith('/media/uploads')) {
+        final body = options.data as Map<String, dynamic>;
+        postedLength = body['byte_size'] as int;
+        return jsonResponse(
+          '{"success":true,"data":{"asset_id":"$assetId","upload_url":"/api/v1/media/uploads/$assetId/binary?expires=1&signature=sig","upload_method":"POST","upload_headers":{"Content-Type":"image/jpeg","Content-Length":"${body['byte_size']}"},"expires_at":"2026-11-09T10:00:00Z"}}',
+        );
+      }
+      if (options.method == 'POST' &&
+          path.contains('/media/uploads/$assetId/binary')) {
+        postedLength = (options.data as List<int>).length;
+        return jsonResponse('', statusCode: 204);
+      }
+      if (options.method == 'POST' &&
+          path.endsWith('/media/uploads/$assetId/confirm')) {
         return jsonResponse(
           '{"success":true,"data":{"id":"r1","mime":"image/jpeg","size":$postedLength,"created_at":"2026-11-09T10:00:00Z"}}',
         );
       }
       return jsonResponse('{"success":true,"data":{}}');
     });
-    final repo = VouchersRepository(api);
+
+    final api = VouchersApi(dio: dio);
+    final repo = VouchersRepository(
+      api,
+      receiptMediaUpload: AppMediaVoucherReceiptUpload(
+        mediaApi: AppMediaApi(dio: dio),
+        uploader: AppMediaUploader(dio: dio),
+      ),
+    );
 
     final upload = await uploadPendingReceiptsBestEffort(
       repo: repo,
