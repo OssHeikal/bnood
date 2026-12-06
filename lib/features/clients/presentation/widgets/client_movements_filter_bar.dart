@@ -22,6 +22,7 @@ class ClientMovementsFilterBar extends StatelessWidget {
     this.onClearSort,
     this.onClearItem,
     this.onClearDate,
+    this.belowSearch,
   });
 
   final TextEditingController searchController;
@@ -33,6 +34,7 @@ class ClientMovementsFilterBar extends StatelessWidget {
   final VoidCallback? onClearSort;
   final VoidCallback? onClearItem;
   final VoidCallback? onClearDate;
+  final Widget? belowSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +57,10 @@ class ClientMovementsFilterBar extends StatelessWidget {
           controller: searchController,
           placeholder: l10n.movementsSearchHint,
         ),
+        if (belowSearch != null) ...[
+          AppSize.spaceSM.gap,
+          belowSearch!,
+        ],
         AppSize.spaceSM.gap,
         Wrap(
           spacing: AppSize.spaceSM,

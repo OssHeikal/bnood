@@ -404,7 +404,6 @@ class _ProjectDetailBody extends ConsumerWidget {
 
     final movementsSection = _ProjectDetailMovementsSection(
       clientId: clientId,
-      projectId: projectId,
       data: data,
       localeCode: localeCode,
       mutationsEnabled: voucherMutations,
@@ -538,7 +537,6 @@ class _ProjectDetailItemsSection {
 class _ProjectDetailMovementsSection {
   const _ProjectDetailMovementsSection({
     required this.clientId,
-    required this.projectId,
     required this.data,
     required this.localeCode,
     required this.mutationsEnabled,
@@ -547,7 +545,6 @@ class _ProjectDetailMovementsSection {
   });
 
   final String clientId;
-  final String projectId;
   final ClientDetailSnapshot data;
   final String localeCode;
   final bool mutationsEnabled;
@@ -565,12 +562,11 @@ class _ProjectDetailMovementsSection {
       AppSize.spaceSM.gap,
       ProjectDetailMovementsTab(
         clientId: clientId,
-        projectId: projectId,
         localeCode: localeCode,
         mutationsEnabled: mutationsEnabled,
         hideAmount: hideAmount,
         movementsCount: data.movementsCount ?? data.latestMovements.length,
-        fallbackLines: data.latestMovements,
+        lines: data.latestMovements,
         includeFooter: false,
       ),
     ];
@@ -579,12 +575,11 @@ class _ProjectDetailMovementsSection {
   Widget buildPhoneTab(BuildContext context) {
     return ProjectDetailMovementsTab(
       clientId: clientId,
-      projectId: projectId,
       localeCode: localeCode,
       mutationsEnabled: mutationsEnabled,
       hideAmount: hideAmount,
       movementsCount: data.movementsCount ?? data.latestMovements.length,
-      fallbackLines: data.latestMovements,
+      lines: data.latestMovements,
     );
   }
 }

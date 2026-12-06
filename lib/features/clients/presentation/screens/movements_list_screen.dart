@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bnood/features/clients/data/client_statement_record.dart';
 import 'package:bnood/features/clients/data/clients_providers.dart';
-import '../../../../core/services/config/extensions/num_extensions.dart';
 import '../../../../core/services/config/theme/app_size.dart';
 import '../../../../core/ui/layout/app_layout.dart';
 import '../../../../core/shared/pagination/pagination.dart';
@@ -229,29 +228,23 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
                 AppSize.screenPadding,
                 AppSize.spaceSM,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ClientMovementsFilterBar(
-                    searchController: _searchController,
-                    filters: _filters,
-                    onOpenSort: _openSort,
-                    onOpenItem: _openItem,
-                    onOpenDate: _openDate,
-                    onClearAll: _clearAll,
-                    onClearSort: () => _setFilters(
-                      _filters.copyWith(sort: ClientMovementsSort.dateDesc),
-                    ),
-                    onClearItem: () => _setFilters(_filters.copyWith(clearItem: true)),
-                    onClearDate: () => _setFilters(_filters.copyWith(clearDates: true)),
-                  ),
-                  AppSize.spaceSM.gap,
-                  MovementsTypeFilterChips(
-                    selected: _filters.typeFilter,
-                    onSelected: (type) =>
-                        _setFilters(_filters.copyWith(typeFilter: type)),
-                  ),
-                ],
+              child: ClientMovementsFilterBar(
+                searchController: _searchController,
+                filters: _filters,
+                onOpenSort: _openSort,
+                onOpenItem: _openItem,
+                onOpenDate: _openDate,
+                onClearAll: _clearAll,
+                onClearSort: () => _setFilters(
+                  _filters.copyWith(sort: ClientMovementsSort.dateDesc),
+                ),
+                onClearItem: () => _setFilters(_filters.copyWith(clearItem: true)),
+                onClearDate: () => _setFilters(_filters.copyWith(clearDates: true)),
+                belowSearch: MovementsTypeFilterChips(
+                  selected: _filters.typeFilter,
+                  onSelected: (type) =>
+                      _setFilters(_filters.copyWith(typeFilter: type)),
+                ),
               ),
             ),
             Expanded(
