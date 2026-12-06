@@ -13,6 +13,9 @@ import '../../../../core/domain/money/remote_money_format.dart';
 import '../../../../core/shared/pagination/paging_refresh.dart';
 import '../../../../core/ui/widgets/app_toaster.dart';
 import 'package:bnood/features/providers/presentation/providers/provider_detail_provider.dart';
+import 'package:bnood/features/clients/presentation/providers/client_craftsmen_list_provider.dart';
+import 'package:bnood/features/providers/presentation/providers/client_suppliers_list_provider.dart';
+import 'package:bnood/features/projects/presentation/providers/project_detail_provider.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_remote_receipts.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_remote_save_result.dart';
@@ -76,15 +79,7 @@ Future<RemoteVoucherSaveResult> saveRemoteVoucher({
       );
     }
 
-    refreshAfterRemoteVoucherMutation(
-      ref,
-      clientId: clientId,
-      providerId: draft.expenseType == 'labor'
-          ? draft.craftsmanId
-          : draft.expenseType == 'materials'
-          ? draft.supplierId
-          : null,
-    );
+    refreshAfterRemoteVoucherMutation(ref, draft: draft);
 
     final sync = await syncVoucherReceiptsOnSave(
       repo: repo,
@@ -142,15 +137,7 @@ Future<bool> deleteRemoteVoucher({
   if (id == null) return false;
   try {
     await ref.read(vouchersRepositoryProvider).deleteVoucher(id);
-    refreshAfterRemoteVoucherMutation(
-      ref,
-      clientId: draft.clientId,
-      providerId: draft.expenseType == 'labor'
-          ? draft.craftsmanId
-          : draft.expenseType == 'materials'
-          ? draft.supplierId
-          : null,
-    );
+    refreshAfterRemoteVoucherMutation(ref, draft: draft);
     return true;
   } on AuthApiException catch (e) {
     if (!context.mounted) return false;
@@ -169,15 +156,36 @@ Future<bool> deleteRemoteVoucher({
   }
 }
 
+/// Payee provider to refresh after voucher create/update/delete (spend + spend_return).
+@visibleForTesting
+String? providerIdForVoucherMutationRefresh(VoucherDraft draft) {
+  if (!draft.usesSpendFields) return null;
+  return draft.expenseType == 'labor'
+      ? draft.craftsmanId
+      : draft.supplierId;
+}
+
 void refreshAfterRemoteVoucherMutation(
   WidgetRef ref, {
-  String? clientId,
-  String? providerId,
+  required VoucherDraft draft,
 }) {
+  final clientId = draft.clientId;
   refreshAfterClientMutation(ref, clientId: clientId);
+
   if (clientId != null) {
     bumpPagingListRefresh(ref, PagingListIds.clientMovements(clientId));
+    ref.invalidate(clientCraftsmenListProvider(clientId));
+    ref.invalidate(clientSuppliersListProvider(clientId));
+    final projectId = draft.projectId;
+    if (projectId != null && projectId.isNotEmpty) {
+      refreshProjectDetail(
+        ref,
+        (clientId: clientId, projectId: projectId),
+      );
+    }
   }
+
+  final providerId = providerIdForVoucherMutationRefresh(draft);
   if (providerId != null) {
     ref.read(providerDetailProvider(providerId).notifier).refreshSilently();
   }
