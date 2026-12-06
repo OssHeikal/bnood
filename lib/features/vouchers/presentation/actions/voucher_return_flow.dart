@@ -53,6 +53,7 @@ Future<VoucherDraft> linkedReturnDraftFromOriginal({
     originalVoucherLabel: label,
     maxReturnAmountMinor: maxMinor,
     originalVoucherDate: original.voucherDate,
+    originalVoucherAmountMinor: original.amountMinor,
     providerLinkedToClient:
         original.usesSpendShape && original.providerId != null ? true : null,
   );

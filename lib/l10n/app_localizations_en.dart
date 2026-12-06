@@ -781,7 +781,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voucherLinkedOriginalLabel => 'Linked voucher';
 
   @override
-  String get voucherSelectOriginalVoucher => 'Select original voucher';
+  String get voucherSelectOriginalVoucher => 'Pick original voucher';
+
+  @override
+  String get voucherLinkedOriginalSummaryTitle => 'Original voucher';
+
+  @override
+  String get voucherReturnProviderLabel => 'Supplier / craftsman';
+
+  @override
+  String get voucherOriginalAmountLabel => 'Voucher amount';
+
+  @override
+  String get voucherMaxReturnableLabel => 'Max returnable';
+
+  @override
+  String get voucherChangeOriginalVoucher => 'Change';
+
+  @override
+  String get voucherClearOriginalVoucher => 'Unlink';
+
+  @override
+  String get voucherSelectReturnProvider => 'Select supplier or craftsman';
+
+  @override
+  String get voucherReturnDateBeforeOriginal =>
+      'Return date cannot be before the original voucher date';
 
   @override
   String get voucherNoOriginalVouchers => 'No matching vouchers to link';

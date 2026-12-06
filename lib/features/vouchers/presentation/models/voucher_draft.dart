@@ -24,6 +24,7 @@ class VoucherDraft {
     this.originalVoucherLabel,
     this.maxReturnAmountMinor,
     this.originalVoucherDate,
+    this.originalVoucherAmountMinor,
   });
 
   final String? clientId;
@@ -50,10 +51,21 @@ class VoucherDraft {
   final String? originalVoucherLabel;
   final int? maxReturnAmountMinor;
   final DateTime? originalVoucherDate;
+  final int? originalVoucherAmountMinor;
 
   bool get isReturnKind => AppVoucherTypes.isReturn(kind);
 
   bool get usesSpendFields => AppVoucherTypes.usesSpendEntryFields(kind);
+
+  bool get hasLinkedOriginal =>
+      originalVoucherId != null && originalVoucherId!.isNotEmpty;
+
+  bool get isSpendReturnManual =>
+      kind == AppVoucherTypes.spendReturn && !hasLinkedOriginal;
+
+  String? get returnProviderLabel => craftsmanLabel ?? supplierLabel;
+
+  String? get returnProviderId => craftsmanId ?? supplierId;
 
   VoucherDraft copyWith({
     String? clientId,
@@ -78,6 +90,7 @@ class VoucherDraft {
     String? originalVoucherLabel,
     int? maxReturnAmountMinor,
     DateTime? originalVoucherDate,
+    int? originalVoucherAmountMinor,
     bool clearCraftsman = false,
     bool clearSupplier = false,
     bool clearItem = false,
@@ -121,6 +134,9 @@ class VoucherDraft {
       originalVoucherDate: clearOriginalLink
           ? null
           : (originalVoucherDate ?? this.originalVoucherDate),
+      originalVoucherAmountMinor: clearOriginalLink
+          ? null
+          : (originalVoucherAmountMinor ?? this.originalVoucherAmountMinor),
     );
   }
 

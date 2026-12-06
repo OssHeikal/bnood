@@ -1517,8 +1517,56 @@ abstract class AppLocalizations {
   /// No description provided for @voucherSelectOriginalVoucher.
   ///
   /// In en, this message translates to:
-  /// **'Select original voucher'**
+  /// **'Pick original voucher'**
   String get voucherSelectOriginalVoucher;
+
+  /// No description provided for @voucherLinkedOriginalSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Original voucher'**
+  String get voucherLinkedOriginalSummaryTitle;
+
+  /// No description provided for @voucherReturnProviderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier / craftsman'**
+  String get voucherReturnProviderLabel;
+
+  /// No description provided for @voucherOriginalAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher amount'**
+  String get voucherOriginalAmountLabel;
+
+  /// No description provided for @voucherMaxReturnableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Max returnable'**
+  String get voucherMaxReturnableLabel;
+
+  /// No description provided for @voucherChangeOriginalVoucher.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get voucherChangeOriginalVoucher;
+
+  /// No description provided for @voucherClearOriginalVoucher.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get voucherClearOriginalVoucher;
+
+  /// No description provided for @voucherSelectReturnProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Select supplier or craftsman'**
+  String get voucherSelectReturnProvider;
+
+  /// No description provided for @voucherReturnDateBeforeOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Return date cannot be before the original voucher date'**
+  String get voucherReturnDateBeforeOriginal;
 
   /// No description provided for @voucherNoOriginalVouchers.
   ///

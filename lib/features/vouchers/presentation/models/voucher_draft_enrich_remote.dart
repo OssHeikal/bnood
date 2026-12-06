@@ -27,7 +27,7 @@ Future<VoucherDraft> enrichVoucherDraftRemote(
         .read(vouchersRepositoryProvider)
         .getVoucher(next.editingTransactionId!);
     final hasLinkedProvider =
-        voucher.isSpend &&
+        voucher.usesSpendShape &&
         (voucher.supplierId != null || voucher.craftsmanId != null);
     next = next.copyWith(
       clientLabel: voucher.clientName ?? next.clientLabel,
@@ -41,7 +41,38 @@ Future<VoucherDraft> enrichVoucherDraftRemote(
       providerLinkedToClient: hasLinkedProvider
           ? true
           : next.providerLinkedToClient,
+      originalVoucherId: voucher.originalVoucherId ?? next.originalVoucherId,
     );
+    final originalId = voucher.originalVoucherId;
+    if (originalId != null && originalId.isNotEmpty && next.clientId != null) {
+      final original = await container
+          .read(vouchersRepositoryProvider)
+          .getVoucher(originalId);
+      final maxMinor = await container
+          .read(vouchersRepositoryProvider)
+          .maxReturnableAmountMinor(
+            clientId: next.clientId!,
+            originalVoucherId: original.id,
+            originalAmountMinor: original.amountMinor,
+            excludeVoucherId: next.editingTransactionId,
+          );
+      next = next.copyWith(
+        originalVoucherAmountMinor: original.amountMinor,
+        originalVoucherDate: original.voucherDate,
+        maxReturnAmountMinor: maxMinor,
+        itemId: original.itemId ?? next.itemId,
+        itemLabel: original.itemName ?? next.itemLabel,
+        expenseType: original.expenseClassification ?? next.expenseType,
+        supplierId: original.supplierId ?? next.supplierId,
+        supplierLabel: original.expenseClassification == 'materials'
+            ? original.providerName ?? next.supplierLabel
+            : next.supplierLabel,
+        craftsmanId: original.craftsmanId ?? next.craftsmanId,
+        craftsmanLabel: original.expenseClassification == 'labor'
+            ? original.providerName ?? next.craftsmanLabel
+            : next.craftsmanLabel,
+      );
+    }
   }
 
   if (next.itemLabel == null && next.itemId != null) {

@@ -66,6 +66,7 @@ import 'package:bnood/features/vouchers/presentation/actions/voucher_remote_muta
 import 'package:bnood/features/vouchers/presentation/models/voucher_remote_receipts.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_receipt_upload_errors.dart';
 import 'package:bnood/features/vouchers/presentation/widgets/voucher_sheet_receipt.dart';
+import 'package:bnood/features/vouchers/presentation/widgets/voucher_linked_original_summary_card.dart';
 
 enum VoucherSheetPresentation { modal, fullScreen }
 
@@ -103,6 +104,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
   String? _clientPickerError;
   String? _itemPickerError;
   String? _craftsmanPickerError;
+  String? _returnProviderPickerError;
 
   bool get _isEditing =>
       ref.read(voucherDraftProvider).editingTransactionId != null;
@@ -310,6 +312,8 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
           clearCraftsman: true,
           clearSupplier: true,
           clearProviderLink: true,
+          clearItem: true,
+          clearOriginalLink: ref.read(voucherDraftProvider).isReturnKind,
         );
     setState(() {
       _clientPickerError = null;
@@ -638,12 +642,33 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       },
     );
     if (picked == null || !mounted) return;
+    await _applyLinkedOriginalVoucher(picked);
+  }
+
+  Future<void> _applyLinkedOriginalVoucher(AppVoucher picked) async {
+    final draft = ref.read(voucherDraftProvider);
+    final clientId = draft.clientId;
+    if (clientId == null) return;
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final repo = ref.read(vouchersRepositoryProvider);
     final maxMinor = await repo.maxReturnableAmountMinor(
-      clientId: draft.clientId!,
+      clientId: clientId,
       originalVoucherId: picked.id,
       originalAmountMinor: picked.amountMinor,
+      excludeVoucherId: draft.editingTransactionId,
     );
     if (!mounted) return;
+    final originalDay = picked.voucherDate.toLocal();
+    var nextDate = draft.date ?? DateTime.now();
+    final nextLocal = DateTime(nextDate.year, nextDate.month, nextDate.day);
+    final originalLocal = DateTime(
+      originalDay.year,
+      originalDay.month,
+      originalDay.day,
+    );
+    if (nextLocal.isBefore(originalLocal)) {
+      nextDate = originalDay;
+    }
     ref.read(voucherDraftProvider.notifier).state = draft.copyWith(
       originalVoucherId: picked.id,
       originalVoucherLabel: voucherOriginalLinkLabel(
@@ -652,6 +677,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       ),
       maxReturnAmountMinor: maxMinor,
       originalVoucherDate: picked.voucherDate,
+      originalVoucherAmountMinor: picked.amountMinor,
       itemId: picked.itemId,
       itemLabel: picked.itemName,
       expenseType: picked.expenseClassification ?? draft.expenseType,
@@ -663,8 +689,146 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       craftsmanLabel: picked.expenseClassification == 'labor'
           ? picked.providerName
           : null,
+      date: nextDate,
     );
-    setState(() {});
+    setState(() {
+      _itemPickerError = null;
+      _returnProviderPickerError = null;
+      _craftsmanPickerError = null;
+    });
+  }
+
+  void _clearLinkedOriginal() {
+    ref.read(voucherDraftProvider.notifier).state = ref
+        .read(voucherDraftProvider)
+        .copyWith(
+          clearOriginalLink: true,
+          clearItem: true,
+          clearSupplier: true,
+          clearCraftsman: true,
+        );
+    setState(() {
+      _itemPickerError = null;
+      _returnProviderPickerError = null;
+      _craftsmanPickerError = null;
+    });
+  }
+
+  Future<void> _pickReturnProvider() async {
+    final draft = ref.read(voucherDraftProvider);
+    final clientId = draft.clientId;
+    final l10n = AppLocalizations.of(context);
+    var linkedForPick = const <String>{};
+    final remainingForPick = <String, int>{};
+    final picked = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => EntityPickerLoadPage(
+          title: l10n.voucherReturnProviderLabel,
+          presentation: _nestedPresentation,
+          selectedId: draft.returnProviderId,
+          onCreateRoute: () =>
+              InlineCreateSupplierPage(presentation: _nestedPresentation),
+          load: () async {
+            final repo = ref.read(appProvidersRepositoryProvider);
+            final suppliers = await repo.listAllSuppliers();
+            final craftsmen = await repo.listAllCraftsmen();
+            final combined = [...suppliers, ...craftsmen]
+              ..sort((a, b) => a.name.compareTo(b.name));
+            if (clientId != null) {
+              final agreements = await ref
+                  .read(appAgreementsRepositoryProvider)
+                  .listAllClientAgreements(clientId);
+              linkedForPick = {
+                ...remoteAgreementContext(
+                  agreements,
+                  AppProviderType.supplier,
+                ).linkedIds,
+                ...remoteAgreementContext(
+                  agreements,
+                  AppProviderType.craftsman,
+                ).linkedIds,
+              };
+              for (final ctx in [
+                remoteAgreementContext(agreements, AppProviderType.supplier),
+                remoteAgreementContext(agreements, AppProviderType.craftsman),
+              ]) {
+                remainingForPick.addAll(ctx.remainingByProviderId);
+              }
+            }
+            return EntityPickerLoadedBundle(
+              entries: combined.map((p) => (p.id, p.name)).toList(),
+              searchKeys: combined.map((p) => p.phone ?? '').toList(),
+              tileBuilder: (ctx, id, selected, onSelect, showDivider) {
+                final provider = combined.firstWhere((e) => e.id == id);
+                final localeCode = Localizations.localeOf(ctx).languageCode;
+                if (provider.type == AppProviderType.craftsman) {
+                  return VoucherPickerCraftsmanCard(
+                    providerId: id,
+                    name: provider.name,
+                    trade: null,
+                    localeCode: localeCode,
+                    linkedToClient: linkedForPick.contains(id),
+                    remainingPiastres: remainingForPick[id],
+                    selected: selected,
+                    onTap: onSelect,
+                    showDivider: showDivider,
+                  );
+                }
+                return VoucherPickerSupplierCard(
+                  providerId: id,
+                  name: provider.name,
+                  phone: provider.phone,
+                  localeCode: localeCode,
+                  linkedToClient: linkedForPick.contains(id),
+                  remainingPiastres: remainingForPick[id],
+                  selected: selected,
+                  onTap: onSelect,
+                  showDivider: showDivider,
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final repo = ref.read(appProvidersRepositoryProvider);
+    final suppliers = await repo.listAllSuppliers();
+    final craftsmen = await repo.listAllCraftsmen();
+    final provider = [...suppliers, ...craftsmen].firstWhere(
+      (p) => p.id == picked,
+    );
+    final label = provider.name;
+    if (provider.type == AppProviderType.craftsman) {
+      ref.read(voucherDraftProvider.notifier).state = ref
+          .read(voucherDraftProvider)
+          .copyWith(
+            craftsmanId: picked,
+            craftsmanLabel: label,
+            expenseType: 'labor',
+            clearSupplier: true,
+            providerLinkedToClient: linkedForPick.contains(picked),
+          );
+    } else {
+      ref.read(voucherDraftProvider.notifier).state = ref
+          .read(voucherDraftProvider)
+          .copyWith(
+            supplierId: picked,
+            supplierLabel: label,
+            expenseType: 'materials',
+            clearCraftsman: true,
+            providerLinkedToClient: linkedForPick.contains(picked),
+          );
+    }
+    setState(() => _returnProviderPickerError = null);
+  }
+
+  String? _providerTypeLabel(VoucherDraft draft, AppLocalizations l10n) {
+    if (draft.craftsmanId != null) return l10n.craftsman;
+    if (draft.supplierId != null) return l10n.supplier;
+    if (draft.expenseType == 'labor') return l10n.craftsman;
+    if (draft.expenseType == 'materials') return l10n.supplier;
+    return null;
   }
 
   bool _validatePickers(VoucherDraft draft, AppLocalizations l10n) {
@@ -673,15 +837,25 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       _clientPickerError = l10n.voucherSelectClient;
       valid = false;
     }
-    if (draft.usesSpendFields && draft.itemId == null) {
-      _itemPickerError = l10n.voucherSelectItem;
-      valid = false;
+    if (draft.kind == AppVoucherTypes.spend) {
+      if (draft.itemId == null) {
+        _itemPickerError = l10n.voucherSelectItem;
+        valid = false;
+      }
+      if (draft.expenseType == 'labor' && draft.craftsmanId == null) {
+        _craftsmanPickerError = l10n.voucherSelectCraftsman;
+        valid = false;
+      }
     }
-    if (draft.usesSpendFields &&
-        draft.expenseType == 'labor' &&
-        draft.craftsmanId == null) {
-      _craftsmanPickerError = l10n.voucherSelectCraftsman;
-      valid = false;
+    if (draft.isSpendReturnManual) {
+      if (draft.itemId == null) {
+        _itemPickerError = l10n.voucherSelectItem;
+        valid = false;
+      }
+      if (draft.returnProviderId == null) {
+        _returnProviderPickerError = l10n.voucherSelectReturnProvider;
+        valid = false;
+      }
     }
     return valid;
   }
@@ -754,6 +928,26 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
     if (!await guardFinancialMutation(context, ref)) return;
     final amount = RemoteMoneyFormat.parseMajorInput(_amountCtrl.text);
     if (amount == null || amount <= 0) return;
+
+    if (draft.originalVoucherDate != null && draft.date != null) {
+      final orig = DateTime(
+        draft.originalVoucherDate!.year,
+        draft.originalVoucherDate!.month,
+        draft.originalVoucherDate!.day,
+      );
+      final tx = DateTime(
+        draft.date!.year,
+        draft.date!.month,
+        draft.date!.day,
+      );
+      if (tx.isBefore(orig)) {
+        AppToaster.show(
+          l10n.voucherReturnDateBeforeOriginal,
+          kind: ToastKind.failure,
+        );
+        return;
+      }
+    }
 
     setState(() => _saving = true);
     final needsProviderLink =
@@ -857,10 +1051,18 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
   Future<void> _pickDate() async {
     final draft = ref.read(voucherDraftProvider);
     final initial = draft.date ?? DateTime.now();
+    var firstDate = VoucherTransactionDateBounds.first;
+    if (draft.originalVoucherDate != null) {
+      final orig = draft.originalVoucherDate!.toLocal();
+      final floor = DateTime(orig.year, orig.month, orig.day);
+      if (floor.isAfter(firstDate)) {
+        firstDate = floor;
+      }
+    }
     final picked = await showVoucherDateSheet(
       context,
       initial: initial,
-      firstDate: VoucherTransactionDateBounds.first,
+      firstDate: firstDate,
       lastDate: VoucherTransactionDateBounds.last,
       presentation: _nestedPresentation,
       fullscreenDialog: false,
@@ -1004,8 +1206,12 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       }
     });
     final draft = ref.watch(voucherDraftProvider);
-    final isSpendShape = draft.usesSpendFields;
     final isEditing = draft.editingTransactionId != null;
+    final showRegularSpendFields = draft.kind == AppVoucherTypes.spend;
+    final showReturnFlow = draft.isReturnKind;
+    final showSpendReturnManual = draft.isSpendReturnManual;
+    final canChangeLinkedOriginal = showReturnFlow && !isEditing;
+    final localeCode = Localizations.localeOf(context).languageCode;
     final kindTab = voucherKindTabForKind(draft.kind);
     final returnFlavor = draft.isReturnKind
         ? draft.kind
@@ -1184,7 +1390,41 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                         onTap: isEditing ? null : _pickClient,
                         errorMessage: _clientPickerError,
                       ),
-                      if (isSpendShape) ...[
+                      if (showReturnFlow) ...[
+                        if (!draft.hasLinkedOriginal)
+                          VoucherSelectorField(
+                            label: l10n.voucherSelectOriginalVoucher,
+                            value: null,
+                            placeholder: l10n.voucherSelectOriginalVoucher,
+                            enabled: !isEditing,
+                            onTap: isEditing ? null : _pickOriginalVoucher,
+                          )
+                        else if (draft.originalVoucherAmountMinor != null &&
+                            draft.originalVoucherDate != null &&
+                            draft.maxReturnAmountMinor != null)
+                          VoucherLinkedOriginalSummaryCard(
+                            returnKind: draft.kind,
+                            localeCode: localeCode,
+                            originalDate: draft.originalVoucherDate!,
+                            originalAmountMinor:
+                                draft.originalVoucherAmountMinor!,
+                            maxReturnAmountMinor: draft.maxReturnAmountMinor!,
+                            itemName: draft.itemLabel,
+                            providerName:
+                                draft.supplierLabel ?? draft.craftsmanLabel,
+                            providerTypeLabel: _providerTypeLabel(
+                              draft,
+                              l10n,
+                            ),
+                            onChange: canChangeLinkedOriginal
+                                ? _pickOriginalVoucher
+                                : null,
+                            onClear: canChangeLinkedOriginal
+                                ? _clearLinkedOriginal
+                                : null,
+                          ),
+                      ],
+                      if (showRegularSpendFields) ...[
                         Text(
                           l10n.expenseCategory,
                           style: context.text.body.semiBold,
@@ -1243,23 +1483,22 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                             textInputAction: TextInputAction.next,
                           ),
                       ],
-                      if (draft.isReturnKind &&
-                          draft.originalVoucherId == null &&
-                          !isEditing)
+                      if (showSpendReturnManual) ...[
                         VoucherSelectorField(
-                          label: l10n.voucherLinkOriginalOptional,
-                          value: draft.originalVoucherLabel,
-                          placeholder: l10n.voucherSelectOriginalVoucher,
-                          onTap: _pickOriginalVoucher,
+                          label: l10n.item,
+                          value: draft.itemLabel,
+                          placeholder: l10n.voucherSelectItem,
+                          onTap: _pickItem,
+                          errorMessage: _itemPickerError,
                         ),
-                      if (draft.originalVoucherLabel != null &&
-                          draft.originalVoucherId != null)
                         VoucherSelectorField(
-                          label: l10n.voucherLinkedOriginalLabel,
-                          value: draft.originalVoucherLabel,
-                          enabled: false,
-                          onTap: null,
+                          label: l10n.voucherReturnProviderLabel,
+                          value: draft.returnProviderLabel,
+                          placeholder: l10n.voucherSelectReturnProvider,
+                          onTap: _pickReturnProvider,
+                          errorMessage: _returnProviderPickerError,
                         ),
+                      ],
                       CustomTextField(
                         controller: _amountCtrl,
                         label: l10n.amount,

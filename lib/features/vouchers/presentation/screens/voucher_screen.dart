@@ -99,5 +99,6 @@ bool voucherDraftsEqual(VoucherDraft a, VoucherDraft b) {
       a.receiptImagePath == b.receiptImagePath &&
       a.providerLinkedToClient == b.providerLinkedToClient &&
       a.originalVoucherId == b.originalVoucherId &&
-      a.maxReturnAmountMinor == b.maxReturnAmountMinor;
+      a.maxReturnAmountMinor == b.maxReturnAmountMinor &&
+      a.originalVoucherAmountMinor == b.originalVoucherAmountMinor;
 }

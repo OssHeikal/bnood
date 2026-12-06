@@ -777,7 +777,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voucherLinkedOriginalLabel => 'السند المرتبط';
 
   @override
-  String get voucherSelectOriginalVoucher => 'اختر السند الأصلي';
+  String get voucherSelectOriginalVoucher => 'اختار السند الأصلي';
+
+  @override
+  String get voucherLinkedOriginalSummaryTitle => 'السند الأصلي';
+
+  @override
+  String get voucherReturnProviderLabel => 'مورد / صنايعي';
+
+  @override
+  String get voucherOriginalAmountLabel => 'مبلغ السند';
+
+  @override
+  String get voucherMaxReturnableLabel => 'الحد الأقصى للإرجاع';
+
+  @override
+  String get voucherChangeOriginalVoucher => 'تغيير';
+
+  @override
+  String get voucherClearOriginalVoucher => 'إلغاء الربط';
+
+  @override
+  String get voucherSelectReturnProvider => 'اختر موردًا أو صنايعيًا';
+
+  @override
+  String get voucherReturnDateBeforeOriginal =>
+      'تاريخ المرتجع لا يمكن أن يكون قبل تاريخ السند الأصلي';
 
   @override
   String get voucherNoOriginalVouchers => 'لا توجد سندات مطابقة للربط';
