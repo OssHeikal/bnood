@@ -52,6 +52,18 @@ void main() {
         AppVoucherTypes.listFilterReturn,
       );
     });
+
+    test('fromQueryParam round-trips API values', () {
+      expect(
+        VoucherListTypeFilterApi.fromQueryParam(AppVoucherTypes.receive)
+            .queryParam,
+        AppVoucherTypes.receive,
+      );
+      expect(
+        VoucherListTypeFilterApi.fromQueryParam('unknown').queryParam,
+        isNull,
+      );
+    });
   });
 
   group('maxReturnableAmountMinor', () {

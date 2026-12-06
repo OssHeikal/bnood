@@ -21,26 +21,41 @@ import 'package:bnood/features/clients/presentation/providers/client_movements_p
 import 'package:bnood/features/clients/presentation/widgets/client_movements_filter_bar.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_movements_filter_sheets.dart';
 import 'package:bnood/features/clients/presentation/widgets/interactive_movement_card.dart';
-import 'package:bnood/features/vouchers/presentation/widgets/movements_type_filter_chips.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 import '../../../../core/account/account_office_providers.dart';
 
 class MovementsListScreen extends ConsumerWidget {
-  const MovementsListScreen({super.key, required this.clientId, this.itemId});
+  const MovementsListScreen({
+    super.key,
+    required this.clientId,
+    this.itemId,
+    this.initialTypeQuery,
+  });
 
   final String clientId;
   final String? itemId;
+  final String? initialTypeQuery;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return _RemoteMovementsList(clientId: clientId, initialItemId: itemId);
+    return _RemoteMovementsList(
+      clientId: clientId,
+      initialItemId: itemId,
+      initialTypeFilter: VoucherListTypeFilterApi.fromQueryParam(initialTypeQuery),
+    );
   }
 }
 
 class _RemoteMovementsList extends ConsumerStatefulWidget {
-  const _RemoteMovementsList({required this.clientId, this.initialItemId});
+  const _RemoteMovementsList({
+    required this.clientId,
+    this.initialItemId,
+    this.initialTypeFilter = VoucherListTypeFilter.all,
+  });
 
   final String clientId;
   final String? initialItemId;
+  final VoucherListTypeFilter initialTypeFilter;
 
   @override
   ConsumerState<_RemoteMovementsList> createState() =>
@@ -60,7 +75,10 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
   @override
   void initState() {
     super.initState();
-    _filters = ClientMovementsFilters(itemId: widget.initialItemId);
+    _filters = ClientMovementsFilters(
+      itemId: widget.initialItemId,
+      typeFilter: widget.initialTypeFilter,
+    );
     _initPaging();
     _searchController.addListener(_onSearchTextChanged);
     _loadItemOptions();
@@ -148,6 +166,15 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
     _setFilters(_filters.copyWith(sort: picked));
   }
 
+  Future<void> _openType() async {
+    final picked = await showMovementsTypeSheet(
+      context,
+      current: _filters.typeFilter,
+    );
+    if (picked == null || !mounted) return;
+    _setFilters(_filters.copyWith(typeFilter: picked));
+  }
+
   Future<void> _openItem() async {
     if (_itemOptions.isEmpty) await _loadItemOptions();
     if (!mounted) return;
@@ -232,19 +259,16 @@ class _RemoteMovementsListState extends ConsumerState<_RemoteMovementsList> {
                 searchController: _searchController,
                 filters: _filters,
                 onOpenSort: _openSort,
+                onOpenType: _openType,
                 onOpenItem: _openItem,
                 onOpenDate: _openDate,
                 onClearAll: _clearAll,
                 onClearSort: () => _setFilters(
                   _filters.copyWith(sort: ClientMovementsSort.dateDesc),
                 ),
+                onClearType: () => _setFilters(_filters.copyWith(clearType: true)),
                 onClearItem: () => _setFilters(_filters.copyWith(clearItem: true)),
                 onClearDate: () => _setFilters(_filters.copyWith(clearDates: true)),
-                belowSearch: MovementsTypeFilterChips(
-                  selected: _filters.typeFilter,
-                  onSelected: (type) =>
-                      _setFilters(_filters.copyWith(typeFilter: type)),
-                ),
               ),
             ),
             Expanded(

@@ -69,6 +69,7 @@
   "movementsSearchHint": "بحث في الملاحظات",
   "movementsFilterSort": "ترتيب",
   "movementsFilterItem": "البند",
+  "movementsFilterType": "النوع",
   "movementsFilterDate": "التاريخ",
   "movementsSortNewest": "الأحدث",
   "movementsSortOldest": "الأقدم",

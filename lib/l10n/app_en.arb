@@ -69,6 +69,7 @@
   "movementsSearchHint": "Search notes",
   "movementsFilterSort": "Sort",
   "movementsFilterItem": "Item",
+  "movementsFilterType": "Type",
   "movementsFilterDate": "Date",
   "movementsSortNewest": "Newest",
   "movementsSortOldest": "Oldest",

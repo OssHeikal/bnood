@@ -219,6 +219,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get movementsFilterItem => 'البند';
 
   @override
+  String get movementsFilterType => 'النوع';
+
+  @override
   String get movementsFilterDate => 'التاريخ';
 
   @override

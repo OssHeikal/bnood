@@ -482,6 +482,12 @@ abstract class AppLocalizations {
   /// **'Item'**
   String get movementsFilterItem;
 
+  /// No description provided for @movementsFilterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get movementsFilterType;
+
   /// No description provided for @movementsFilterDate.
   ///
   /// In en, this message translates to:

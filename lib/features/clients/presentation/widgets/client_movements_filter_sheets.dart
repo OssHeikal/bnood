@@ -20,6 +20,7 @@ import 'package:bnood/features/items/presentation/widgets/item_semantic_icon.dar
 import 'package:bnood/features/vouchers/presentation/sheets/voucher_date_sheet.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_transaction_date_bounds.dart';
 import 'package:bnood/features/clients/presentation/models/client_movements_filters.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 
 void _closeSheet<T>(BuildContext context, T value) {
   Navigator.of(context).pop(value);
@@ -70,6 +71,91 @@ class _MovementsFilterSheetScaffold extends StatelessWidget {
         AppSize.spaceMD.gap,
         child,
       ],
+    );
+  }
+}
+
+Future<VoucherListTypeFilter?> showMovementsTypeSheet(
+  BuildContext context, {
+  required VoucherListTypeFilter current,
+}) {
+  final l10n = AppLocalizations.of(context);
+  return _showMovementsFilterSheet<VoucherListTypeFilter>(
+    context,
+    title: l10n.movementsFilterType,
+    body: (ctx) => _TypeSheetBody(current: current),
+  );
+}
+
+class _TypeSheetBody extends StatelessWidget {
+  const _TypeSheetBody({required this.current});
+
+  final VoucherListTypeFilter current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final options = <(VoucherListTypeFilter, String)>[
+      (VoucherListTypeFilter.all, l10n.movementsTypeFilterAll),
+      (VoucherListTypeFilter.receive, l10n.receive),
+      (VoucherListTypeFilter.spend, l10n.spend),
+      (VoucherListTypeFilter.returns, l10n.voucherReturnTab),
+    ];
+    return _FilterOptionsList(
+      children: [
+        for (final entry in options)
+          _FilterSheetOption(
+            label: entry.$2,
+            selected: current == entry.$1,
+            leading: entry.$1 == VoucherListTypeFilter.all
+                ? null
+                : _MovementTypeFilterDot(filter: entry.$1, colors: colors),
+            onTap: () => _closeSheet(context, entry.$1),
+          ),
+        if (current != VoucherListTypeFilter.all) ...[
+          AppSize.spaceMD.gap,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSize.screenPadding,
+            ),
+            child: AppButton(
+              text: l10n.movementsClearFilter,
+              style: AppButtonStyle.text,
+              onPressed: () => _closeSheet(context, VoucherListTypeFilter.all),
+            ),
+          ),
+        ],
+        AppSize.spaceMD.gap,
+      ],
+    );
+  }
+}
+
+class _MovementTypeFilterDot extends StatelessWidget {
+  const _MovementTypeFilterDot({required this.filter, required this.colors});
+
+  final VoucherListTypeFilter filter;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (filter) {
+      VoucherListTypeFilter.receive => colors.receive,
+      VoucherListTypeFilter.spend => colors.spend,
+      VoucherListTypeFilter.returns => colors.primary,
+      VoucherListTypeFilter.all => colors.muted,
+    };
+    return SizedBox(
+      width: AppSize.statIconBox,
+      height: AppSize.statIconBox,
+      child: Center(
+        child: Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+      ),
     );
   }
 }

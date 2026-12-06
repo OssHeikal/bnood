@@ -61,6 +61,7 @@ class ClientMovementsFilters {
     VoucherListTypeFilter? typeFilter,
     bool clearItem = false,
     bool clearDates = false,
+    bool clearType = false,
   }) {
     return ClientMovementsFilters(
       searchQuery: searchQuery ?? this.searchQuery,
@@ -69,7 +70,9 @@ class ClientMovementsFilters {
       sort: sort ?? this.sort,
       from: clearDates ? null : (from ?? this.from),
       to: clearDates ? null : (to ?? this.to),
-      typeFilter: typeFilter ?? this.typeFilter,
+      typeFilter: clearType
+          ? VoucherListTypeFilter.all
+          : (typeFilter ?? this.typeFilter),
     );
   }
 }

@@ -9,6 +9,7 @@ import '../../../../core/services/config/theme/app_size.dart';
 import '../../../../core/ui/widgets/app_pressable.dart';
 import '../../../../core/ui/widgets/custom_text_field.dart';
 import 'package:bnood/features/clients/presentation/models/client_movements_filters.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 
 class ClientMovementsFilterBar extends StatelessWidget {
   const ClientMovementsFilterBar({
@@ -16,25 +17,27 @@ class ClientMovementsFilterBar extends StatelessWidget {
     required this.searchController,
     required this.filters,
     required this.onOpenSort,
+    required this.onOpenType,
     required this.onOpenItem,
     required this.onOpenDate,
     required this.onClearAll,
     this.onClearSort,
+    this.onClearType,
     this.onClearItem,
     this.onClearDate,
-    this.belowSearch,
   });
 
   final TextEditingController searchController;
   final ClientMovementsFilters filters;
   final VoidCallback onOpenSort;
+  final VoidCallback onOpenType;
   final VoidCallback onOpenItem;
   final VoidCallback onOpenDate;
   final VoidCallback onClearAll;
   final VoidCallback? onClearSort;
+  final VoidCallback? onClearType;
   final VoidCallback? onClearItem;
   final VoidCallback? onClearDate;
-  final Widget? belowSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +48,7 @@ class ClientMovementsFilterBar extends StatelessWidget {
     final sortLabel = filters.sort == ClientMovementsSort.dateAsc
         ? l10n.movementsSortOldest
         : l10n.movementsSortNewest;
+    final typeLabel = _typeChipLabel(l10n, filters.typeFilter);
     final itemLabel = filters.hasItemFilter
         ? (filters.itemName ?? l10n.movementsFilterItem)
         : l10n.movementsFilterItem;
@@ -57,10 +61,6 @@ class ClientMovementsFilterBar extends StatelessWidget {
           controller: searchController,
           placeholder: l10n.movementsSearchHint,
         ),
-        if (belowSearch != null) ...[
-          AppSize.spaceSM.gap,
-          belowSearch!,
-        ],
         AppSize.spaceSM.gap,
         Wrap(
           spacing: AppSize.spaceSM,
@@ -71,6 +71,12 @@ class ClientMovementsFilterBar extends StatelessWidget {
               applied: filters.hasNonDefaultSort,
               onTap: onOpenSort,
               onClear: filters.hasNonDefaultSort ? onClearSort : null,
+            ),
+            _FilterChip(
+              label: typeLabel,
+              applied: filters.hasTypeFilter,
+              onTap: onOpenType,
+              onClear: filters.hasTypeFilter ? onClearType : null,
             ),
             _FilterChip(
               label: itemLabel,
@@ -103,6 +109,21 @@ class ClientMovementsFilterBar extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  static String _typeChipLabel(
+    AppLocalizations l10n,
+    VoucherListTypeFilter typeFilter,
+  ) {
+    if (typeFilter == VoucherListTypeFilter.all) {
+      return l10n.movementsFilterType;
+    }
+    return switch (typeFilter) {
+      VoucherListTypeFilter.receive => l10n.receive,
+      VoucherListTypeFilter.spend => l10n.spend,
+      VoucherListTypeFilter.returns => l10n.voucherReturnTab,
+      VoucherListTypeFilter.all => l10n.movementsFilterType,
+    };
   }
 
   static String _dateChipLabel(

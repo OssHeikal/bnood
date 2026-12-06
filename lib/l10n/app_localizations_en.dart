@@ -217,6 +217,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movementsFilterItem => 'Item';
 
   @override
+  String get movementsFilterType => 'Type';
+
+  @override
   String get movementsFilterDate => 'Date';
 
   @override

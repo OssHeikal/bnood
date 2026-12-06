@@ -2,6 +2,7 @@ import 'package:bnood/features/clients/data/client_statement_record.dart';
 import 'package:bnood/core/services/config/theme/app_theme.dart';
 import 'package:bnood/features/clients/presentation/models/client_movements_filters.dart';
 import 'package:bnood/features/clients/presentation/widgets/client_movements_filter_sheets.dart';
+import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 import 'package:bnood/features/home/presentation/widgets/home_foundation_scope.dart';
 import 'package:bnood/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -169,5 +170,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('voucher-date-confirm')), findsOneWidget);
+  });
+
+  testWidgets('type sheet closes after selection with colored options', (
+    tester,
+  ) async {
+    VoucherListTypeFilter? result;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppFoundationTheme.light(),
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HomeFoundationScope(
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    result = await showMovementsTypeSheet(
+                      context,
+                      current: VoucherListTypeFilter.all,
+                    );
+                  },
+                  child: const Text('Open type'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open type'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('النوع'), findsWidgets);
+    expect(find.text('استلام'), findsOneWidget);
+    await tester.tap(find.text('مرتجع'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(result, VoucherListTypeFilter.returns);
   });
 }

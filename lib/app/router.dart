@@ -352,6 +352,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => MovementsListScreen(
           clientId: state.pathParameters['clientId']!,
           itemId: state.uri.queryParameters['item_id'],
+          initialTypeQuery: state.uri.queryParameters['type'],
         ),
       ),
       GoRoute(

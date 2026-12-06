@@ -55,6 +55,19 @@ abstract final class AppVoucherTypes {
 enum VoucherListTypeFilter { all, receive, spend, returns }
 
 extension VoucherListTypeFilterApi on VoucherListTypeFilter {
+  static VoucherListTypeFilter fromQueryParam(String? value) {
+    switch (value) {
+      case AppVoucherTypes.receive:
+        return VoucherListTypeFilter.receive;
+      case AppVoucherTypes.spend:
+        return VoucherListTypeFilter.spend;
+      case AppVoucherTypes.listFilterReturn:
+        return VoucherListTypeFilter.returns;
+      default:
+        return VoucherListTypeFilter.all;
+    }
+  }
+
   String? get queryParam {
     switch (this) {
       case VoucherListTypeFilter.all:

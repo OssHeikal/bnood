@@ -31,6 +31,7 @@ void main() {
                 sort: ClientMovementsSort.dateAsc,
               ),
               onOpenSort: () {},
+              onOpenType: () {},
               onOpenItem: () {},
               onOpenDate: () {},
               onClearAll: () {},
