@@ -67,6 +67,8 @@ import 'package:bnood/features/vouchers/presentation/models/voucher_remote_recei
 import 'package:bnood/features/vouchers/presentation/models/voucher_receipt_upload_errors.dart';
 import 'package:bnood/features/vouchers/presentation/widgets/voucher_sheet_receipt.dart';
 import 'package:bnood/features/vouchers/presentation/widgets/voucher_linked_original_summary_card.dart';
+import 'package:bnood/features/vouchers/presentation/widgets/voucher_edit_overflow_actions.dart';
+import '../../../../core/ui/widgets/app_overflow_menu.dart';
 
 enum VoucherSheetPresentation { modal, fullScreen }
 
@@ -860,6 +862,12 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
     return valid;
   }
 
+  /// App bar overflow (edit mode).
+  void requestDelete() => _confirmDelete();
+
+  void requestLinkedReturn(String returnKind) =>
+      _beginLinkedReturn(returnKind);
+
   Future<void> _confirmDelete() async {
     if (_saving || _deleting) return;
     final draft = ref.read(voucherDraftProvider);
@@ -1249,36 +1257,19 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
             onPressed: (_saving || _deleting) ? null : _save,
           );
 
-    final footerActions = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSize.spaceSM,
-      children: [
-        saveButton,
-        if (isEditing &&
-            draft.kind == AppVoucherTypes.spend &&
-            !draft.isReturnKind)
-          AppButton.secondary(
-            text: l10n.voucherPartialSpendReturn,
-            onPressed: (_saving || _deleting)
-                ? null
-                : () => _beginLinkedReturn(AppVoucherTypes.spendReturn),
-          ),
-        if (isEditing &&
-            draft.kind == AppVoucherTypes.receive &&
-            !draft.isReturnKind)
-          AppButton.secondary(
-            text: l10n.voucherPartialClientRefund,
-            onPressed: (_saving || _deleting)
-                ? null
-                : () => _beginLinkedReturn(AppVoucherTypes.clientRefund),
-          ),
-        if (isEditing)
-          AppButton.destructive(
-            text: l10n.delete,
-            isLoading: _deleting,
-            onPressed: (_saving || _deleting) ? null : _confirmDelete,
-          ),
-      ],
+    final footerActions = saveButton;
+
+    final editOverflowActions = buildVoucherEditOverflowActions(
+      l10n: l10n,
+      draft: draft,
+      onDelete: () {
+        if (_saving || _deleting) return;
+        requestDelete();
+      },
+      onLinkedReturn: (returnKind) {
+        if (_saving || _deleting) return;
+        requestLinkedReturn(returnKind);
+      },
     );
 
     final footerBottom =
@@ -1315,6 +1306,11 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                 Row(
                   children: [
                     Expanded(child: Text(title, style: context.text.title)),
+                    if (isEditing && editOverflowActions.isNotEmpty)
+                      AppOverflowMenu(
+                        buttonKey: const Key('voucher_edit_overflow_modal'),
+                        actions: editOverflowActions,
+                      ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       onPressed: _closeVoucherRoute,

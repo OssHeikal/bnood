@@ -13,6 +13,8 @@ import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
 import 'package:bnood/features/vouchers/presentation/actions/voucher_launcher.dart';
 import 'package:bnood/features/vouchers/presentation/sheets/voucher_sheet.dart';
+import 'package:bnood/features/vouchers/presentation/widgets/voucher_edit_overflow_actions.dart';
+import '../../../../core/ui/widgets/app_overflow_menu.dart';
 
 class VoucherScreen extends ConsumerWidget {
   const VoucherScreen({super.key});
@@ -49,6 +51,30 @@ class VoucherScreen extends ConsumerWidget {
             appBar: CustomAppBar(
               title: title,
               leading: BackButton(onPressed: () => _handleBack(context, ref)),
+              actions: isEditing
+                  ? [
+                      Builder(
+                        builder: (context) {
+                          final overflow = buildVoucherEditOverflowActions(
+                            l10n: l10n,
+                            draft: draft,
+                            onDelete: () =>
+                                voucherSheetStateKey.currentState?.requestDelete(),
+                            onLinkedReturn: (returnKind) =>
+                                voucherSheetStateKey.currentState
+                                    ?.requestLinkedReturn(returnKind),
+                          );
+                          if (overflow.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return AppOverflowMenu(
+                            buttonKey: const Key('voucher_edit_overflow'),
+                            actions: overflow,
+                          );
+                        },
+                      ),
+                    ]
+                  : null,
             ),
             body: VoucherSheet(
               key: voucherSheetStateKey,
