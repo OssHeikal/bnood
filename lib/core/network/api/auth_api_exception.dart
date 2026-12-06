@@ -86,6 +86,12 @@ class AuthApiException implements Exception {
 
   bool get isInvalidAmount => statusCode == 422 && code == 'invalid_amount';
 
+  bool get isReturnExceedsOriginal =>
+      statusCode == 422 && code == 'return_exceeds_original';
+
+  bool get isRefundExceedsBalance =>
+      statusCode == 422 && code == 'refund_exceeds_balance';
+
   bool get isInvalidMime => statusCode == 422 && code == 'invalid_mime';
 
   bool get isInvalidSize =>

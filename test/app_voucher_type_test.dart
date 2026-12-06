@@ -66,6 +66,34 @@ void main() {
     });
   });
 
+  group('clientRefundCapMinor', () {
+    test('uses balance only when no original cap', () {
+      expect(
+        clientRefundCapMinor(clientRemainingMinor: 300, editSelfAmountMinor: 50),
+        350,
+      );
+    });
+
+    test('min of original returnable and balance on edit', () {
+      expect(
+        clientRefundCapMinor(
+          clientRemainingMinor: 100,
+          originalReturnableMinor: 500,
+          editSelfAmountMinor: 80,
+        ),
+        180,
+      );
+      expect(
+        clientRefundCapMinor(
+          clientRemainingMinor: 400,
+          originalReturnableMinor: 200,
+          editSelfAmountMinor: 0,
+        ),
+        200,
+      );
+    });
+  });
+
   group('maxReturnableAmountMinor', () {
     test('subtracts linked returns and floors at zero', () {
       expect(

@@ -1586,6 +1586,12 @@ abstract class AppLocalizations {
   /// **'Amount exceeds the maximum returnable'**
   String get voucherReturnAmountExceedsMax;
 
+  /// No description provided for @voucherRefundExceedsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund amount exceeds the remaining balance'**
+  String get voucherRefundExceedsBalance;
+
   /// No description provided for @expenseCategory.
   ///
   /// In en, this message translates to:

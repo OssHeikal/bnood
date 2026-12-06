@@ -51,6 +51,8 @@ import 'package:bnood/features/vouchers/presentation/models/voucher_provider_lin
 import 'package:bnood/features/vouchers/presentation/screens/voucher_screen.dart';
 import 'package:bnood/features/vouchers/presentation/sheets/voucher_date_sheet.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
+import 'package:bnood/features/vouchers/presentation/models/voucher_amount_field_errors.dart';
+import 'package:bnood/features/vouchers/presentation/models/voucher_return_max_amount.dart';
 import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 import 'package:bnood/features/vouchers/presentation/actions/voucher_return_flow.dart';
 import 'package:bnood/features/vouchers/presentation/widgets/voucher_form_chrome.dart';
@@ -103,6 +105,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
   var _attemptedSubmit = false;
   var _saving = false;
   var _deleting = false;
+  String? _amountApiError;
   String? _clientPickerError;
   String? _itemPickerError;
   String? _craftsmanPickerError;
@@ -173,6 +176,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       ).map((path) => VoucherSheetReceipt(localPath: path)),
     );
     _baselineReceiptPaths = _receiptRows.map((r) => r.localPath).toList();
+    _amountCtrl.addListener(_onAmountTextChanged);
     if (draft.editingTransactionId != null) {
       _hydrateRemoteReceipts(draft.editingTransactionId!);
     }
@@ -244,10 +248,26 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
 
   @override
   void dispose() {
+    _amountCtrl.removeListener(_onAmountTextChanged);
     _amountCtrl.dispose();
     _descCtrl.dispose();
     _linkAmountCtrl.dispose();
     super.dispose();
+  }
+
+  void _onAmountTextChanged() {
+    if (_amountApiError == null) return;
+    setState(() => _amountApiError = null);
+  }
+
+  Future<void> _syncReturnMaxAmount() async {
+    final draft = ref.read(voucherDraftProvider);
+    if (!draft.isReturnKind) return;
+    final max = await resolveReturnMaxAmountMinor(ref.read, draft);
+    if (!mounted) return;
+    ref.read(voucherDraftProvider.notifier).state = ref
+        .read(voucherDraftProvider)
+        .copyWith(maxReturnAmountMinor: max);
   }
 
   Future<void> _pickClient() async {
@@ -321,6 +341,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       _clientPickerError = null;
       _linkAmountCtrl.clear();
     });
+    await _syncReturnMaxAmount();
   }
 
   Future<void> _pickItem() async {
@@ -574,7 +595,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
         original: original,
         returnKind: returnKind,
         projectId: projectId,
-        repo: repo,
+        read: ref.read,
       );
       final label = voucherOriginalLinkLabel(original, localeCode: localeCode);
       ref.read(voucherDraftProvider.notifier).state = next.copyWith(
@@ -652,13 +673,6 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
     final clientId = draft.clientId;
     if (clientId == null) return;
     final localeCode = Localizations.localeOf(context).languageCode;
-    final repo = ref.read(vouchersRepositoryProvider);
-    final maxMinor = await repo.maxReturnableAmountMinor(
-      clientId: clientId,
-      originalVoucherId: picked.id,
-      originalAmountMinor: picked.amountMinor,
-      excludeVoucherId: draft.editingTransactionId,
-    );
     if (!mounted) return;
     final originalDay = picked.voucherDate.toLocal();
     var nextDate = draft.date ?? DateTime.now();
@@ -671,13 +685,12 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
     if (nextLocal.isBefore(originalLocal)) {
       nextDate = originalDay;
     }
-    ref.read(voucherDraftProvider.notifier).state = draft.copyWith(
+    var next = draft.copyWith(
       originalVoucherId: picked.id,
       originalVoucherLabel: voucherOriginalLinkLabel(
         picked,
         localeCode: localeCode,
       ),
-      maxReturnAmountMinor: maxMinor,
       originalVoucherDate: picked.voucherDate,
       originalVoucherAmountMinor: picked.amountMinor,
       itemId: picked.itemId,
@@ -693,6 +706,11 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
           : null,
       date: nextDate,
     );
+    final maxMinor = await resolveReturnMaxAmountMinor(ref.read, next);
+    if (!mounted) return;
+    ref.read(voucherDraftProvider.notifier).state = next.copyWith(
+      maxReturnAmountMinor: maxMinor,
+    );
     setState(() {
       _itemPickerError = null;
       _returnProviderPickerError = null;
@@ -700,7 +718,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
     });
   }
 
-  void _clearLinkedOriginal() {
+  Future<void> _clearLinkedOriginal() async {
     ref.read(voucherDraftProvider.notifier).state = ref
         .read(voucherDraftProvider)
         .copyWith(
@@ -714,6 +732,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       _returnProviderPickerError = null;
       _craftsmanPickerError = null;
     });
+    await _syncReturnMaxAmount();
   }
 
   Future<void> _pickReturnProvider() async {
@@ -1046,6 +1065,15 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
       )) {
         return;
       }
+      final amountError = voucherSaveAmountFieldError(l10n, e);
+      if (amountError != null) {
+        setState(() {
+          _amountApiError = amountError;
+          _attemptedSubmit = true;
+        });
+        _formKey.currentState?.validate();
+        return;
+      }
       AppToaster.show(apiErrorUserMessage(l10n, e), kind: ToastKind.failure);
     } catch (e) {
       if (mounted) {
@@ -1363,9 +1391,10 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                     clientRefundLabel: l10n.voucherClientRefundOption,
                     selected: returnFlavor,
                     enabled: !isEditing,
-                    onChanged: (value) {
+                    onChanged: (value) async {
                       ref.read(voucherDraftProvider.notifier).state = draft
                           .copyWith(kind: value, clearOriginalLink: true);
+                      await _syncReturnMaxAmount();
                     },
                   ),
                 ],
@@ -1506,6 +1535,7 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
                         textInputAction: TextInputAction.next,
                         helperText: maxReturnHint,
                         validator: (value) {
+                          if (_amountApiError != null) return _amountApiError;
                           final amount = RemoteMoneyFormat.parseMajorInput(
                             value ?? '',
                           );

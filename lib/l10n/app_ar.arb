@@ -294,6 +294,7 @@
   "voucherReturnDateBeforeOriginal": "تاريخ المرتجع لا يمكن أن يكون قبل تاريخ السند الأصلي",
   "voucherNoOriginalVouchers": "لا توجد سندات مطابقة للربط",
   "voucherReturnAmountExceedsMax": "المبلغ يتجاوز الحد المسموح للإرجاع",
+  "voucherRefundExceedsBalance": "مبلغ الرد أكبر من المتبقي معك.",
   "expenseCategory": "تصنيف المصروف",
   "voucherContextGeneric": "سند عام · اختار العميل ونوع الحركة",
   "voucherContextClient": "سند للعميل: {clientName} · يمكنك تغيير العميل أدناه",

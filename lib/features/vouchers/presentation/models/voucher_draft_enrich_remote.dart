@@ -5,6 +5,7 @@ import 'package:bnood/features/items/data/items_providers.dart';
 import 'package:bnood/features/providers/data/providers_riverpod.dart';
 import 'package:bnood/features/vouchers/data/vouchers_riverpod.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
+import 'package:bnood/features/vouchers/presentation/models/voucher_return_max_amount.dart';
 
 Future<VoucherDraft> enrichVoucherDraftRemote(
   ProviderContainer container,
@@ -48,18 +49,9 @@ Future<VoucherDraft> enrichVoucherDraftRemote(
       final original = await container
           .read(vouchersRepositoryProvider)
           .getVoucher(originalId);
-      final maxMinor = await container
-          .read(vouchersRepositoryProvider)
-          .maxReturnableAmountMinor(
-            clientId: next.clientId!,
-            originalVoucherId: original.id,
-            originalAmountMinor: original.amountMinor,
-            excludeVoucherId: next.editingTransactionId,
-          );
       next = next.copyWith(
         originalVoucherAmountMinor: original.amountMinor,
         originalVoucherDate: original.voucherDate,
-        maxReturnAmountMinor: maxMinor,
         itemId: original.itemId ?? next.itemId,
         itemLabel: original.itemName ?? next.itemLabel,
         expenseType: original.expenseClassification ?? next.expenseType,
@@ -100,6 +92,11 @@ Future<VoucherDraft> enrichVoucherDraftRemote(
           .getProvider(next.craftsmanId!);
       next = next.copyWith(craftsmanLabel: provider.name);
     } catch (_) {}
+  }
+
+  if (next.isReturnKind) {
+    final maxMinor = await resolveReturnMaxAmountMinor(container.read, next);
+    next = next.copyWith(maxReturnAmountMinor: maxMinor);
   }
 
   return next;

@@ -819,6 +819,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Amount exceeds the maximum returnable';
 
   @override
+  String get voucherRefundExceedsBalance =>
+      'Refund amount exceeds the remaining balance';
+
+  @override
   String get expenseCategory => 'Expense category';
 
   @override

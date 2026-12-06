@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:bnood/features/subscription/presentation/actions/subscription_gates.dart';
 import 'package:bnood/features/vouchers/data/app_voucher_record.dart';
-import 'package:bnood/features/vouchers/data/vouchers_riverpod.dart';
 import 'package:bnood/features/vouchers/presentation/actions/voucher_return_flow.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft_enrich_remote.dart';
@@ -60,7 +59,7 @@ class VoucherLauncher {
       original: original,
       returnKind: returnKind,
       projectId: projectId,
-      repo: container.read(vouchersRepositoryProvider),
+      read: container.read,
     );
     container.read(voucherDraftProvider.notifier).state = draft;
     if (!context.mounted) return;

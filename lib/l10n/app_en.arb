@@ -294,6 +294,7 @@
   "voucherReturnDateBeforeOriginal": "Return date cannot be before the original voucher date",
   "voucherNoOriginalVouchers": "No matching vouchers to link",
   "voucherReturnAmountExceedsMax": "Amount exceeds the maximum returnable",
+  "voucherRefundExceedsBalance": "Refund amount exceeds the remaining balance",
   "expenseCategory": "Expense category",
   "voucherContextGeneric": "General voucher · choose client and movement type",
   "voucherContextClient": "Voucher for {clientName} · you can change the client below",

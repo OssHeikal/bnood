@@ -815,6 +815,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'المبلغ يتجاوز الحد المسموح للإرجاع';
 
   @override
+  String get voucherRefundExceedsBalance => 'مبلغ الرد أكبر من المتبقي معك.';
+
+  @override
   String get expenseCategory => 'تصنيف المصروف';
 
   @override

@@ -1,9 +1,10 @@
 import 'package:bnood/features/vouchers/data/app_voucher_record.dart';
-import 'package:bnood/features/vouchers/data/vouchers_repository.dart';
 import 'package:bnood/features/vouchers/domain/app_voucher_type.dart';
 import 'package:bnood/core/domain/money/remote_money_format.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
+import 'package:bnood/features/vouchers/presentation/models/voucher_return_max_amount.dart';
 import 'package:bnood/features/providers/data/app_provider_record.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 String voucherOriginalLinkLabel(AppVoucher voucher, {String? localeCode}) {
@@ -21,13 +22,8 @@ Future<VoucherDraft> linkedReturnDraftFromOriginal({
   required AppVoucher original,
   required String returnKind,
   required String projectId,
-  required VouchersRepository repo,
+  required T Function<T>(ProviderListenable<T> provider) read,
 }) async {
-  final maxMinor = await repo.maxReturnableAmountMinor(
-    clientId: original.clientId,
-    originalVoucherId: original.id,
-    originalAmountMinor: original.amountMinor,
-  );
   final label = voucherOriginalLinkLabel(original);
   final base = VoucherDraft(
     clientId: original.clientId,
@@ -51,13 +47,13 @@ Future<VoucherDraft> linkedReturnDraftFromOriginal({
         : original.voucherDate,
     originalVoucherId: original.id,
     originalVoucherLabel: label,
-    maxReturnAmountMinor: maxMinor,
     originalVoucherDate: original.voucherDate,
     originalVoucherAmountMinor: original.amountMinor,
     providerLinkedToClient:
         original.usesSpendShape && original.providerId != null ? true : null,
   );
-  return base;
+  final maxMinor = await resolveReturnMaxAmountMinor(read, base);
+  return base.copyWith(maxReturnAmountMinor: maxMinor);
 }
 
 VoucherDraft providerPrefilledSpendReturnDraft({
