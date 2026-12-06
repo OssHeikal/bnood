@@ -783,6 +783,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voucherSelectOriginalVoucher => 'اختار السند الأصلي';
 
   @override
+  String get voucherOriginalPickerSearchHint =>
+      'بحث بالبند أو المورد أو المبلغ أو الملاحظات';
+
+  @override
+  String get voucherOriginalPickerNoResults =>
+      'لا توجد سندات تطابق البحث أو الفلتر';
+
+  @override
+  String get voucherAvailableToReturn => 'متاح للإرجاع';
+
+  @override
   String get voucherLinkedOriginalSummaryTitle => 'السند الأصلي';
 
   @override

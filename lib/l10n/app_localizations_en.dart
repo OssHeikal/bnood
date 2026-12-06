@@ -787,6 +787,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voucherSelectOriginalVoucher => 'Pick original voucher';
 
   @override
+  String get voucherOriginalPickerSearchHint =>
+      'Search item, provider, notes, or amount';
+
+  @override
+  String get voucherOriginalPickerNoResults =>
+      'No vouchers match your search or filters';
+
+  @override
+  String get voucherAvailableToReturn => 'Available to return';
+
+  @override
   String get voucherLinkedOriginalSummaryTitle => 'Original voucher';
 
   @override

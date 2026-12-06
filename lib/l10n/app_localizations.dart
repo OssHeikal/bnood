@@ -1526,6 +1526,24 @@ abstract class AppLocalizations {
   /// **'Pick original voucher'**
   String get voucherSelectOriginalVoucher;
 
+  /// No description provided for @voucherOriginalPickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search item, provider, notes, or amount'**
+  String get voucherOriginalPickerSearchHint;
+
+  /// No description provided for @voucherOriginalPickerNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No vouchers match your search or filters'**
+  String get voucherOriginalPickerNoResults;
+
+  /// No description provided for @voucherAvailableToReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to return'**
+  String get voucherAvailableToReturn;
+
   /// No description provided for @voucherLinkedOriginalSummaryTitle.
   ///
   /// In en, this message translates to:

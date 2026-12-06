@@ -50,6 +50,7 @@ import 'package:bnood/features/vouchers/presentation/screens/voucher_item_create
 import 'package:bnood/features/vouchers/presentation/models/voucher_provider_link.dart';
 import 'package:bnood/features/vouchers/presentation/screens/voucher_screen.dart';
 import 'package:bnood/features/vouchers/presentation/sheets/voucher_date_sheet.dart';
+import 'package:bnood/features/vouchers/presentation/sheets/voucher_original_picker_sheet.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_draft.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_amount_field_errors.dart';
 import 'package:bnood/features/vouchers/presentation/models/voucher_return_max_amount.dart';
@@ -621,48 +622,22 @@ class VoucherSheetState extends ConsumerState<VoucherSheet> {
     final localeCode = Localizations.localeOf(context).languageCode;
     final linkType = AppVoucherTypes.originalTypeForLinkedReturn(draft.kind);
     final repo = ref.read(vouchersRepositoryProvider);
-    final page = await repo.listClientVouchers(
+    final rows = await loadOriginalVoucherPickerRows(
+      repo: repo,
       clientId: draft.clientId!,
-      type: linkType,
-      perPage: 50,
+      linkType: linkType,
+      excludeReturnVoucherId: draft.editingTransactionId,
     );
     if (!mounted) return;
-    if (page.items.isEmpty) {
+    if (rows.isEmpty) {
       AppToaster.show(l10n.voucherNoOriginalVouchers, kind: ToastKind.failure);
       return;
     }
-    final picked = await showModalBottomSheet<AppVoucher>(
+    final picked = await showVoucherOriginalPickerSheet(
       context: context,
-      useRootNavigator: true,
-      builder: (ctx) {
-        return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(AppSize.spaceMD),
-                child: Text(
-                  l10n.voucherSelectOriginalVoucher,
-                  style: ctx.text.title,
-                ),
-              ),
-              for (final voucher in page.items)
-                ListTile(
-                  title: Text(voucherOriginalLinkLabel(
-                    voucher,
-                    localeCode: localeCode,
-                  )),
-                  subtitle: Text(
-                    voucher.description?.trim().isNotEmpty == true
-                        ? voucher.description!.trim()
-                        : voucher.itemName ?? '',
-                  ),
-                  onTap: () => Navigator.pop(ctx, voucher),
-                ),
-            ],
-          ),
-        );
-      },
+      rows: rows,
+      localeCode: localeCode,
+      selectedOriginalId: draft.originalVoucherId,
     );
     if (picked == null || !mounted) return;
     await _applyLinkedOriginalVoucher(picked);
