@@ -22,6 +22,9 @@ class AppSubscriptionEntitlements {
     required this.canArchiveClient,
     required this.showPaywallSurfaces,
     required this.isExpiredPremium,
+    required this.photoLibraryUsed,
+    required this.photoLibraryCap,
+    required this.canAddProjectPhoto,
   });
 
   final String packageSlug;
@@ -39,6 +42,9 @@ class AppSubscriptionEntitlements {
   final bool canArchiveClient;
   final bool showPaywallSurfaces;
   final bool isExpiredPremium;
+  final int photoLibraryUsed;
+  final int? photoLibraryCap;
+  final bool canAddProjectPhoto;
 
   bool get showPremiumAvatar =>
       premiumAvatarFlag == true || (isPremium && !isExpiredPremium);
@@ -119,6 +125,16 @@ class AppSubscriptionEntitlements {
         fallback: true,
       ),
       isExpiredPremium: readBool(json['is_expired_premium']),
+      photoLibraryUsed: readInt(json['photo_library_used']),
+      photoLibraryCap: json['photo_library_cap'] is int
+          ? json['photo_library_cap'] as int
+          : json['photo_library_cap'] is num
+          ? (json['photo_library_cap'] as num).round()
+          : null,
+      canAddProjectPhoto: readBool(
+        json['can_add_project_photo'],
+        fallback: true,
+      ),
     );
   }
 }

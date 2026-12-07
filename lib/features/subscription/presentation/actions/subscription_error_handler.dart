@@ -28,6 +28,15 @@ Future<bool> handleSubscriptionApiError({
     );
     return true;
   }
+  if (error.isPhotoLibraryCapReached) {
+    if (!context.mounted) return true;
+    await SubscriptionLimitHandler.presentBlocked(
+      context: context,
+      ref: ref,
+      kind: SubscriptionLimitKind.photoLibrary,
+    );
+    return true;
+  }
   return false;
 }
 

@@ -20,6 +20,9 @@ class AuthApiException implements Exception {
   bool get isActiveProjectCapReached =>
       statusCode == 403 && code == 'active_project_cap_reached';
 
+  bool get isPhotoLibraryCapReached =>
+      statusCode == 403 && code == 'photo_library_cap_reached';
+
   bool get isSubscriptionFinancialReadOnly =>
       statusCode == 403 && code == 'subscription_financial_read_only';
 

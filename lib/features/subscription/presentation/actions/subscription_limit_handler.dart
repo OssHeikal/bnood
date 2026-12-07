@@ -15,6 +15,7 @@ enum SubscriptionLimitKind {
   clients,
   financialTransactions,
   archiveClient,
+  photoLibrary,
 }
 
 typedef _LimitCopy = ({String title, String? message});
@@ -37,7 +38,8 @@ abstract final class SubscriptionLimitHandler {
   static PaywallFetchTrigger _paywallTrigger(SubscriptionLimitKind kind) {
     return switch (kind) {
       SubscriptionLimitKind.activeProjects ||
-      SubscriptionLimitKind.clients => PaywallFetchTrigger.limitReached,
+      SubscriptionLimitKind.clients ||
+      SubscriptionLimitKind.photoLibrary => PaywallFetchTrigger.limitReached,
       _ => PaywallFetchTrigger.defaultTrigger,
     };
   }
@@ -68,6 +70,12 @@ abstract final class SubscriptionLimitHandler {
       SubscriptionLimitKind.archiveClient => (
         title: l10n.subscriptionLimitArchiveClientTitle,
         message: null,
+      ),
+      SubscriptionLimitKind.photoLibrary => (
+        title: l10n.subscriptionLimitPhotoLibraryTitle,
+        message: limitText == null
+            ? null
+            : l10n.subscriptionLimitPhotoLibraryMessage(limitText),
       ),
     };
   }

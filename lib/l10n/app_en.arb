@@ -25,7 +25,44 @@
   "projectDetailNewVoucher": "New voucher",
   "projectDetailUploadPhotos": "Upload photos",
   "projectDetailPhotosEmptyTitle": "No photos yet",
-  "projectDetailPhotosEmptyDescription": "Project photos will appear here. Upload is coming soon.",
+  "projectDetailPhotosEmptyDescription": "Project photos appear here. Use Upload photos to add from the camera or gallery.",
+  "projectPhotosStageAll": "All stages",
+  "projectPhotosItemAll": "All items",
+  "projectPhotoStageBefore": "Before",
+  "projectPhotoStageDuring": "During",
+  "projectPhotoStageAfter": "After",
+  "projectPhotosStageNone": "No stage",
+  "projectPhotosStageLabel": "Stage (optional)",
+  "projectPhotosPickItemLabel": "Item",
+  "projectPhotosPickItemHint": "Choose an item",
+  "projectPhotosStartUpload": "Choose photos",
+  "projectPhotosUploadFailed": "Upload failed. Try again.",
+  "projectPhotosSelectedCount": "{count} selected",
+  "@projectPhotosSelectedCount": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "projectPhotosShareSoon": "Share coming soon",
+  "projectPhotosDeleteConfirm": "Delete selected photos?",
+  "projectPhotoReceiptBadge": "Receipt",
+  "projectPhotosQuota": "{used} / {cap} account photos",
+  "@projectPhotosQuota": {
+    "placeholders": {
+      "used": { "type": "String" },
+      "cap": { "type": "String" }
+    }
+  },
+  "projectPhotosNoPermissionTitle": "No access",
+  "projectPhotosNoPermissionDescription": "You don't have permission to view project photos in this office.",
+  "projectPhotoDelete": "Delete photo",
+  "subscriptionLimitPhotoLibraryTitle": "Photo library limit reached",
+  "subscriptionLimitPhotoLibraryMessage": "Maximum allowed: {limit}",
+  "@subscriptionLimitPhotoLibraryMessage": {
+    "placeholders": {
+      "limit": { "type": "String" }
+    }
+  },
   "navAdd": "New",
   "menuTitle": "Menu",
   "accountScopePersonal": "Personal",

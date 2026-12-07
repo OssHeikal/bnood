@@ -17,6 +17,9 @@ abstract final class OfficePermissionKeys {
 
   static const providersView = 'providers_view';
   static const providersManage = 'providers_manage';
+
+  static const photosView = 'photos_view';
+  static const photosManage = 'photos_manage';
 }
 
 /// Logical product areas for UI gating (not 1:1 with API route groups).
@@ -60,6 +63,7 @@ const _viewImpliedByManage = <String, List<String>>{
   OfficePermissionKeys.clientsView: [OfficePermissionKeys.clientsManage],
   OfficePermissionKeys.projectsView: [OfficePermissionKeys.projectsManage],
   OfficePermissionKeys.providersView: [OfficePermissionKeys.providersManage],
+  OfficePermissionKeys.photosView: [OfficePermissionKeys.photosManage],
 };
 
 bool officeKeyGranted(Set<String> keys, String permissionKey) {

@@ -251,8 +251,134 @@ abstract class AppLocalizations {
   /// No description provided for @projectDetailPhotosEmptyDescription.
   ///
   /// In en, this message translates to:
-  /// **'Project photos will appear here. Upload is coming soon.'**
+  /// **'Project photos appear here. Use Upload photos to add from the camera or gallery.'**
   String get projectDetailPhotosEmptyDescription;
+
+  /// No description provided for @projectPhotosStageAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All stages'**
+  String get projectPhotosStageAll;
+
+  /// No description provided for @projectPhotosItemAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get projectPhotosItemAll;
+
+  /// No description provided for @projectPhotoStageBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get projectPhotoStageBefore;
+
+  /// No description provided for @projectPhotoStageDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'During'**
+  String get projectPhotoStageDuring;
+
+  /// No description provided for @projectPhotoStageAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get projectPhotoStageAfter;
+
+  /// No description provided for @projectPhotosStageNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No stage'**
+  String get projectPhotosStageNone;
+
+  /// No description provided for @projectPhotosStageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage (optional)'**
+  String get projectPhotosStageLabel;
+
+  /// No description provided for @projectPhotosPickItemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get projectPhotosPickItemLabel;
+
+  /// No description provided for @projectPhotosPickItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an item'**
+  String get projectPhotosPickItemHint;
+
+  /// No description provided for @projectPhotosStartUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get projectPhotosStartUpload;
+
+  /// No description provided for @projectPhotosUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Try again.'**
+  String get projectPhotosUploadFailed;
+
+  /// No description provided for @projectPhotosSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String projectPhotosSelectedCount(String count);
+
+  /// No description provided for @projectPhotosShareSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Share coming soon'**
+  String get projectPhotosShareSoon;
+
+  /// No description provided for @projectPhotosDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selected photos?'**
+  String get projectPhotosDeleteConfirm;
+
+  /// No description provided for @projectPhotoReceiptBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get projectPhotoReceiptBadge;
+
+  /// No description provided for @projectPhotosQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {cap} account photos'**
+  String projectPhotosQuota(String used, String cap);
+
+  /// No description provided for @projectPhotosNoPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No access'**
+  String get projectPhotosNoPermissionTitle;
+
+  /// No description provided for @projectPhotosNoPermissionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to view project photos in this office.'**
+  String get projectPhotosNoPermissionDescription;
+
+  /// No description provided for @projectPhotoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete photo'**
+  String get projectPhotoDelete;
+
+  /// No description provided for @subscriptionLimitPhotoLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo library limit reached'**
+  String get subscriptionLimitPhotoLibraryTitle;
+
+  /// No description provided for @subscriptionLimitPhotoLibraryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum allowed: {limit}'**
+  String subscriptionLimitPhotoLibraryMessage(String limit);
 
   /// No description provided for @navAdd.
   ///

@@ -18,6 +18,8 @@ class ProjectDetailPhoneLayout extends StatefulWidget {
     required this.uploadPhotosLabel,
     required this.onNewVoucher,
     required this.newVoucherEnabled,
+    required this.onPhotosUpload,
+    required this.photosUploadEnabled,
   });
 
   final List<Widget> headerChildren;
@@ -30,6 +32,8 @@ class ProjectDetailPhoneLayout extends StatefulWidget {
   final String uploadPhotosLabel;
   final VoidCallback onNewVoucher;
   final bool newVoucherEnabled;
+  final VoidCallback onPhotosUpload;
+  final bool photosUploadEnabled;
 
   static const tabBarHeight = AppSize.fieldHeight;
 
@@ -198,6 +202,8 @@ class _ProjectDetailPhoneLayoutState extends State<ProjectDetailPhoneLayout>
             uploadPhotosLabel: widget.uploadPhotosLabel,
             newVoucherEnabled: widget.newVoucherEnabled,
             onNewVoucher: widget.onNewVoucher,
+            onPhotosUpload: widget.onPhotosUpload,
+            photosUploadEnabled: widget.photosUploadEnabled,
             colors: colors,
             textTheme: textTheme,
           ),
@@ -214,6 +220,8 @@ class _ProjectDetailContextFab extends StatelessWidget {
     required this.uploadPhotosLabel,
     required this.newVoucherEnabled,
     required this.onNewVoucher,
+    required this.onPhotosUpload,
+    required this.photosUploadEnabled,
     required this.colors,
     required this.textTheme,
   });
@@ -223,6 +231,8 @@ class _ProjectDetailContextFab extends StatelessWidget {
   final String uploadPhotosLabel;
   final bool newVoucherEnabled;
   final VoidCallback onNewVoucher;
+  final VoidCallback onPhotosUpload;
+  final bool photosUploadEnabled;
   final AppColors colors;
   final AppText textTheme;
 
@@ -254,7 +264,9 @@ class _ProjectDetailContextFab extends StatelessWidget {
         elevation: 2,
         highlightElevation: 4,
         onPressed: onPhotosTab
-            ? null
+            ? photosUploadEnabled
+                ? onPhotosUpload
+                : null
             : newVoucherEnabled
                 ? onNewVoucher
                 : null,

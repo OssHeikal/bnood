@@ -25,7 +25,44 @@
   "projectDetailNewVoucher": "سند جديد",
   "projectDetailUploadPhotos": "رفع صور",
   "projectDetailPhotosEmptyTitle": "مفيش صور لسه",
-  "projectDetailPhotosEmptyDescription": "صور المشروع هتظهر هنا. الرفع قريبًا.",
+  "projectDetailPhotosEmptyDescription": "صور المشروع هتظهر هنا. اضغط «رفع صور» للإضافة من الكاميرا أو المعرض.",
+  "projectPhotosStageAll": "كل المراحل",
+  "projectPhotosItemAll": "كل البنود",
+  "projectPhotoStageBefore": "قبل",
+  "projectPhotoStageDuring": "أثناء",
+  "projectPhotoStageAfter": "بعد",
+  "projectPhotosStageNone": "بدون مرحلة",
+  "projectPhotosStageLabel": "المرحلة (اختياري)",
+  "projectPhotosPickItemLabel": "البند",
+  "projectPhotosPickItemHint": "اختار البند",
+  "projectPhotosStartUpload": "اختار الصور",
+  "projectPhotosUploadFailed": "الرفع فشل. جرّب تاني.",
+  "projectPhotosSelectedCount": "{count} محدد",
+  "@projectPhotosSelectedCount": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "projectPhotosShareSoon": "المشاركة قريبًا",
+  "projectPhotosDeleteConfirm": "تحذف الصور المحددة؟",
+  "projectPhotoReceiptBadge": "إيصال",
+  "projectPhotosQuota": "{used} / {cap} صورة على الحساب",
+  "@projectPhotosQuota": {
+    "placeholders": {
+      "used": { "type": "String" },
+      "cap": { "type": "String" }
+    }
+  },
+  "projectPhotosNoPermissionTitle": "مفيش صلاحية",
+  "projectPhotosNoPermissionDescription": "معندكش صلاحية عرض صور المشروع في المكتب ده.",
+  "projectPhotoDelete": "حذف الصورة",
+  "subscriptionLimitPhotoLibraryTitle": "وصلت لحد صور المكتبة",
+  "subscriptionLimitPhotoLibraryMessage": "الحد الأقصى: {limit}",
+  "@subscriptionLimitPhotoLibraryMessage": {
+    "placeholders": {
+      "limit": { "type": "String" }
+    }
+  },
   "navAdd": "جديد",
   "menuTitle": "القائمة",
   "accountScopePersonal": "شخصي",

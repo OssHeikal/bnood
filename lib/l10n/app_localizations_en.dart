@@ -86,7 +86,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectDetailPhotosEmptyDescription =>
-      'Project photos will appear here. Upload is coming soon.';
+      'Project photos appear here. Use Upload photos to add from the camera or gallery.';
+
+  @override
+  String get projectPhotosStageAll => 'All stages';
+
+  @override
+  String get projectPhotosItemAll => 'All items';
+
+  @override
+  String get projectPhotoStageBefore => 'Before';
+
+  @override
+  String get projectPhotoStageDuring => 'During';
+
+  @override
+  String get projectPhotoStageAfter => 'After';
+
+  @override
+  String get projectPhotosStageNone => 'No stage';
+
+  @override
+  String get projectPhotosStageLabel => 'Stage (optional)';
+
+  @override
+  String get projectPhotosPickItemLabel => 'Item';
+
+  @override
+  String get projectPhotosPickItemHint => 'Choose an item';
+
+  @override
+  String get projectPhotosStartUpload => 'Choose photos';
+
+  @override
+  String get projectPhotosUploadFailed => 'Upload failed. Try again.';
+
+  @override
+  String projectPhotosSelectedCount(String count) {
+    return '$count selected';
+  }
+
+  @override
+  String get projectPhotosShareSoon => 'Share coming soon';
+
+  @override
+  String get projectPhotosDeleteConfirm => 'Delete selected photos?';
+
+  @override
+  String get projectPhotoReceiptBadge => 'Receipt';
+
+  @override
+  String projectPhotosQuota(String used, String cap) {
+    return '$used / $cap account photos';
+  }
+
+  @override
+  String get projectPhotosNoPermissionTitle => 'No access';
+
+  @override
+  String get projectPhotosNoPermissionDescription =>
+      'You don\'t have permission to view project photos in this office.';
+
+  @override
+  String get projectPhotoDelete => 'Delete photo';
+
+  @override
+  String get subscriptionLimitPhotoLibraryTitle =>
+      'Photo library limit reached';
+
+  @override
+  String subscriptionLimitPhotoLibraryMessage(String limit) {
+    return 'Maximum allowed: $limit';
+  }
 
   @override
   String get navAdd => 'New';

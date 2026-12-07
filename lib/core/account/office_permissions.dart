@@ -82,6 +82,16 @@ final class OfficeAccountPermissions {
     return officeCanDeleteVoucher(keys);
   }
 
+  bool get canViewPhotos =>
+      isPersonal || _granted(OfficePermissionKeys.photosView);
+
+  bool get canManagePhotos {
+    if (isPersonal) return true;
+    if (officeReadOnly) return false;
+    if (legacyUnrestricted) return true;
+    return keys.contains(OfficePermissionKeys.photosManage);
+  }
+
   bool shellBranchVisible(ShellNavBranch branch) {
     if (isPersonal) return true;
     return switch (branch) {

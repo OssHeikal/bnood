@@ -7,7 +7,9 @@ import 'package:bnood/core/domain/ledger/ledger_entities.dart';
 import 'package:bnood/core/ui/widgets/skeleton/skeleton.dart';
 import 'package:bnood/features/clients/presentation/models/client_detail_snapshot.dart';
 import 'package:bnood/features/projects/domain/project_detail_params.dart';
+import 'package:bnood/features/projects/data/project_photo_models.dart';
 import 'package:bnood/features/projects/presentation/providers/project_detail_provider.dart';
+import 'package:bnood/features/projects/presentation/providers/project_photos_provider.dart';
 import 'package:bnood/features/home/presentation/widgets/home_foundation_scope.dart';
 import 'package:bnood/features/home/presentation/widgets/home_section_header.dart';
 import 'package:bnood/features/projects/presentation/screens/project_detail_screen.dart';
@@ -25,11 +27,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
+        overrides: _detailOverrides(
           projectDetailProvider.overrideWith(
             () => _PendingDetailNotifier(gate.future),
           ),
-        ],
+        ),
         child: MaterialApp(
           theme: AppFoundationTheme.light(),
           locale: const Locale('en'),
@@ -73,9 +75,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
+        overrides: _detailOverrides(
           projectDetailProvider.overrideWith(() => _StubDetailNotifier(snap)),
-        ],
+        ),
         child: MaterialApp(
           theme: AppFoundationTheme.light(),
           locale: const Locale('en'),
@@ -133,9 +135,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
+        overrides: _detailOverrides(
           projectDetailProvider.overrideWith(() => _StubDetailNotifier(snap)),
-        ],
+        ),
         child: MaterialApp(
           theme: AppFoundationTheme.light(),
           locale: const Locale('ar'),
@@ -245,7 +247,7 @@ void main() {
     expect(
       tester.widget<FloatingActionButton>(find.byType(FloatingActionButton))
           .onPressed,
-      isNull,
+      isNotNull,
     );
   });
 
@@ -272,6 +274,7 @@ void main() {
             ),
           ),
           projectDetailProvider.overrideWith(() => _StubDetailNotifier(snap)),
+          projectPhotosProvider.overrideWith(_StubPhotosNotifier.new),
         ],
         child: MaterialApp(
           theme: AppFoundationTheme.light(),
@@ -322,6 +325,7 @@ void main() {
             ),
           ),
           projectDetailProvider.overrideWith(() => _StubDetailNotifier(snap)),
+          projectPhotosProvider.overrideWith(_StubPhotosNotifier.new),
         ],
         child: MaterialApp(
           theme: AppFoundationTheme.light(),
@@ -357,6 +361,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
+List<Override> _detailOverrides(Override detailOverride) => [
+      detailOverride,
+      projectPhotosProvider.overrideWith(_StubPhotosNotifier.new),
+    ];
 
 ClientDetailSnapshot _sampleSnapshot() {
   final now = DateTime.utc(2026, 11, 1);
@@ -403,4 +412,14 @@ class _StubDetailNotifier extends ProjectDetailNotifier {
 
   @override
   Future<ClientDetailSnapshot> build(ProjectDetailParams arg) async => snapshot;
+}
+
+class _StubPhotosNotifier extends ProjectPhotosNotifier {
+  @override
+  Future<ProjectPhotosPage> build(ProjectPhotosQuery arg) async {
+    return const ProjectPhotosPage(
+      photos: [],
+      quota: ProjectPhotoQuota(used: 0, cap: 50, canAdd: true),
+    );
+  }
 }

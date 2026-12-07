@@ -38,6 +38,10 @@ import '../../../../core/ui/widgets/app_detail_tab_footer.dart';
 import 'package:bnood/features/projects/presentation/widgets/project_detail_movements_tab.dart';
 import 'package:bnood/features/projects/presentation/widgets/project_detail_photos_tab.dart';
 import 'package:bnood/features/projects/presentation/widgets/project_detail_providers_tab.dart';
+import 'package:bnood/features/projects/presentation/sheets/project_photo_upload_sheet.dart';
+import 'package:bnood/features/projects/presentation/providers/project_photos_provider.dart';
+import 'package:bnood/features/subscription/data/subscription_riverpod.dart';
+import 'package:bnood/features/subscription/presentation/actions/subscription_limit_handler.dart';
 import 'project_detail_phone_layout.dart';
 
 class ProjectDetailScreen extends ConsumerWidget {
@@ -228,6 +232,30 @@ class _ProjectDetailBody extends ConsumerWidget {
     final canManageProject =
         perms.canManage(OfficePermissionArea.projects) && !isArchived;
     final mutationsEnabled = canManageProject;
+    final canViewPhotos = perms.canViewPhotos;
+    final canManagePhotos = perms.canManagePhotos && !isArchived;
+
+    Future<void> openPhotosUpload() async {
+      if (!canManagePhotos) return;
+      final entitlements =
+          ref.read(subscriptionProvider).valueOrNull?.entitlements;
+      final allowed = await SubscriptionLimitHandler.gate(
+        context: context,
+        ref: ref,
+        kind: SubscriptionLimitKind.photoLibrary,
+        allowed: entitlements?.canAddProjectPhoto ?? true,
+        cap: entitlements?.photoLibraryCap,
+      );
+      if (!allowed || !context.mounted) return;
+      final uploaded = await showProjectPhotoUploadSheet(
+        context: context,
+        projectId: projectId,
+      );
+      if (uploaded == true && context.mounted) {
+        ref.invalidate(projectPhotosProvider);
+        ref.invalidate(subscriptionProvider);
+      }
+    }
 
     Future<void> openAssignments() async {
       if (!mutationsEnabled) return;
@@ -362,10 +390,18 @@ class _ProjectDetailBody extends ConsumerWidget {
         itemsTab: itemsTab.buildPhoneTab(context),
         providersTab: providersPhoneTab,
         movementsTab: onlineLedgerFallback ?? movementsSection.buildPhoneTab(context),
-        photosTab: const ProjectDetailPhotosTab(),
+        photosTab: ProjectDetailPhotosTab(
+          projectId: projectId,
+          canView: canViewPhotos,
+          canManage: canManagePhotos,
+          onUpload: openPhotosUpload,
+          showInlineUpload: false,
+        ),
         newVoucherLabel: l10n.projectDetailNewVoucher,
         uploadPhotosLabel: l10n.projectDetailUploadPhotos,
         newVoucherEnabled: canCreateVoucher && !data.onlineIdentityOnly,
+        photosUploadEnabled: canManagePhotos && canViewPhotos,
+        onPhotosUpload: openPhotosUpload,
         onNewVoucher: () => openVoucher('spend'),
       );
     }
@@ -386,7 +422,13 @@ class _ProjectDetailBody extends ConsumerWidget {
       AppSize.spaceXL.gap,
       HomeSectionHeader(title: l10n.projectDetailTabPhotos),
       AppSize.spaceSM.gap,
-      const ProjectDetailPhotosTab(),
+      ProjectDetailPhotosTab(
+        projectId: projectId,
+        canView: canViewPhotos,
+        canManage: canManagePhotos,
+        onUpload: openPhotosUpload,
+        showInlineUpload: true,
+      ),
     ];
 
     final ledger = <Widget>[

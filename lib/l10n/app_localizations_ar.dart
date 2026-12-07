@@ -86,7 +86,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get projectDetailPhotosEmptyDescription =>
-      'صور المشروع هتظهر هنا. الرفع قريبًا.';
+      'صور المشروع هتظهر هنا. اضغط «رفع صور» للإضافة من الكاميرا أو المعرض.';
+
+  @override
+  String get projectPhotosStageAll => 'كل المراحل';
+
+  @override
+  String get projectPhotosItemAll => 'كل البنود';
+
+  @override
+  String get projectPhotoStageBefore => 'قبل';
+
+  @override
+  String get projectPhotoStageDuring => 'أثناء';
+
+  @override
+  String get projectPhotoStageAfter => 'بعد';
+
+  @override
+  String get projectPhotosStageNone => 'بدون مرحلة';
+
+  @override
+  String get projectPhotosStageLabel => 'المرحلة (اختياري)';
+
+  @override
+  String get projectPhotosPickItemLabel => 'البند';
+
+  @override
+  String get projectPhotosPickItemHint => 'اختار البند';
+
+  @override
+  String get projectPhotosStartUpload => 'اختار الصور';
+
+  @override
+  String get projectPhotosUploadFailed => 'الرفع فشل. جرّب تاني.';
+
+  @override
+  String projectPhotosSelectedCount(String count) {
+    return '$count محدد';
+  }
+
+  @override
+  String get projectPhotosShareSoon => 'المشاركة قريبًا';
+
+  @override
+  String get projectPhotosDeleteConfirm => 'تحذف الصور المحددة؟';
+
+  @override
+  String get projectPhotoReceiptBadge => 'إيصال';
+
+  @override
+  String projectPhotosQuota(String used, String cap) {
+    return '$used / $cap صورة على الحساب';
+  }
+
+  @override
+  String get projectPhotosNoPermissionTitle => 'مفيش صلاحية';
+
+  @override
+  String get projectPhotosNoPermissionDescription =>
+      'معندكش صلاحية عرض صور المشروع في المكتب ده.';
+
+  @override
+  String get projectPhotoDelete => 'حذف الصورة';
+
+  @override
+  String get subscriptionLimitPhotoLibraryTitle => 'وصلت لحد صور المكتبة';
+
+  @override
+  String subscriptionLimitPhotoLibraryMessage(String limit) {
+    return 'الحد الأقصى: $limit';
+  }
 
   @override
   String get navAdd => 'جديد';

@@ -25,6 +25,40 @@ class AppMediaApi {
     }
   }
 
+  Future<AppMediaUploadSession> beginProjectPhotoUpload({
+    required String projectId,
+    required String itemId,
+    required String mime,
+    required int byteSize,
+    required int thumbByteSize,
+    String? stage,
+    String? caption,
+    DateTime? capturedAt,
+  }) {
+    return _guard(() async {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/v1/media/uploads',
+        data: {
+          'purpose': 'project_photo',
+          'mime': mime,
+          'byte_size': byteSize,
+          'thumb_byte_size': thumbByteSize,
+          'project_id': projectId,
+          'item_id': itemId,
+          if (stage != null) 'stage': stage,
+          if (caption != null) 'caption': caption,
+          if (capturedAt != null) 'captured_at': capturedAt.toUtc().toIso8601String(),
+        },
+        options: Options(extra: _authenticatedExtra),
+      );
+      final data = ApiResponseParser.expectData(
+        response,
+        (json) => json ?? const <String, dynamic>{},
+      );
+      return AppMediaUploadSession.fromJson(data);
+    });
+  }
+
   Future<AppMediaUploadSession> beginVoucherReceiptUpload({
     required String voucherId,
     required String mime,
