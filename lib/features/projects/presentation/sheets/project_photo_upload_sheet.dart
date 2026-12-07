@@ -138,19 +138,47 @@ class _ProjectPhotoUploadSheetBodyState
                 ),
               ],
               AppSize.spaceLG.gap,
-              AppButton.primary(
-                text: l10n.projectPhotosStartUpload,
-                onPressed: _uploading || _itemId == null ? null : () => _start(l10n),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      text: l10n.voucherAttachCamera,
+                      icon: Icons.photo_camera_outlined,
+                      onPressed: _uploading || _itemId == null
+                          ? null
+                          : () => _pickCamera(l10n),
+                    ),
+                  ),
+                  AppSize.spaceSM.gap,
+                  Expanded(
+                    child: AppButton.primary(
+                      text: l10n.voucherAttachGallery,
+                      icon: Icons.photo_library_outlined,
+                      onPressed: _uploading || _itemId == null
+                          ? null
+                          : () => _pickGallery(l10n),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
     );
   }
 
-  Future<void> _start(AppLocalizations l10n) async {
-    final paths = await _picker.pickGallery();
-    if (paths.isEmpty || !mounted) return;
+  Future<void> _pickCamera(AppLocalizations l10n) async {
+    final shot = await _picker.pickCamera();
+    if (shot == null || !mounted) return;
+    await _uploadPaths(l10n, [shot.path]);
+  }
 
+  Future<void> _pickGallery(AppLocalizations l10n) async {
+    final shots = await _picker.pickGallery();
+    if (shots.isEmpty || !mounted) return;
+    await _uploadPaths(l10n, shots.map((f) => f.path).toList());
+  }
+
+  Future<void> _uploadPaths(AppLocalizations l10n, List<String> paths) async {
     setState(() {
       _uploading = true;
       _progress = 0;
@@ -163,7 +191,7 @@ class _ProjectPhotoUploadSheetBodyState
         await uploader.uploadFile(
           projectId: widget.projectId,
           itemId: _itemId!,
-          sourcePath: paths[i].path,
+          sourcePath: paths[i],
           stage: _stage,
           onProgress: (fileIndex, fileCount, fraction) {
             if (!mounted) return;
