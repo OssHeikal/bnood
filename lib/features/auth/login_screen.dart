@@ -16,6 +16,7 @@ import 'package:bnood/features/auth/auth_login_outcome.dart';
 import 'package:bnood/features/auth/auth_messages.dart';
 import 'package:bnood/features/auth/auth_paths.dart';
 import 'package:bnood/features/auth/widgets/auth_flow_scaffold.dart';
+import 'package:bnood/features/contact/contact_paths.dart';
 
 Future<void> _submitLogin(BuildContext context, WidgetRef ref) async {
   final fields = ref.read(loginFormFieldsProvider);
@@ -124,6 +125,15 @@ class LoginScreen extends ConsumerWidget {
                   ),
                 );
               },
+            ),
+            AppSize.spaceSM.gap,
+            Center(
+              child: AppButton.text(
+                foregroundColor: context.colors.onSurfaceMuted,
+                text: l10n.authContactUsLink,
+                onPressed:
+                    loading ? null : () => context.push(ContactPaths.contact),
+              ),
             ),
           ],
         ),

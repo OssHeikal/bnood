@@ -3703,6 +3703,114 @@ abstract class AppLocalizations {
   /// **'Cancellation policy'**
   String get settingsContentCancellation;
 
+  /// No description provided for @settingsContactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get settingsContactUs;
+
+  /// No description provided for @contactUsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get contactUsTitle;
+
+  /// No description provided for @contactFormSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a message'**
+  String get contactFormSectionTitle;
+
+  /// No description provided for @contactNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get contactNameLabel;
+
+  /// No description provided for @contactNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahmed Ali'**
+  String get contactNamePlaceholder;
+
+  /// No description provided for @contactPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get contactPhoneLabel;
+
+  /// No description provided for @contactMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get contactMessageLabel;
+
+  /// No description provided for @contactMessagePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help?'**
+  String get contactMessagePlaceholder;
+
+  /// No description provided for @contactSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get contactSubmitAction;
+
+  /// No description provided for @contactSubmitSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'We received your message and will reply soon.'**
+  String get contactSubmitSuccess;
+
+  /// No description provided for @contactSubmitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your message. Check your connection and try again.'**
+  String get contactSubmitError;
+
+  /// No description provided for @contactChannelsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct contact & social'**
+  String get contactChannelsSectionTitle;
+
+  /// No description provided for @contactChannelEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get contactChannelEmail;
+
+  /// No description provided for @contactChannelWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get contactChannelWhatsapp;
+
+  /// No description provided for @contactChannelFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook'**
+  String get contactChannelFacebook;
+
+  /// No description provided for @contactChannelInstagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram'**
+  String get contactChannelInstagram;
+
+  /// No description provided for @contactChannelLinkedin.
+  ///
+  /// In en, this message translates to:
+  /// **'LinkedIn'**
+  String get contactChannelLinkedin;
+
+  /// No description provided for @authContactUsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get authContactUsLink;
+
   /// No description provided for @contentPageLoadingTitle.
   ///
   /// In en, this message translates to:

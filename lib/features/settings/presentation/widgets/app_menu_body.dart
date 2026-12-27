@@ -8,6 +8,7 @@ import '../../../../core/utils/safe_external_url.dart';
 import 'package:bnood/features/account/presentation/account_switcher_actions.dart';
 import '../../../../core/services/config/theme/app_colors.dart';
 import '../../../../core/services/config/theme/app_size.dart';
+import 'package:bnood/features/contact/contact_paths.dart';
 import 'package:bnood/features/content/data/content_page_record.dart';
 import '../../../../core/ui/resources/gen/assets.gen.dart';
 import 'package:bnood/features/subscription/data/subscription_colors.dart';
@@ -127,6 +128,13 @@ class AppMenuBody extends ConsumerWidget {
           title: l10n.settingsContentSection,
           dividerKind: GroupedListDividerKind.insetStart,
           children: [
+            SettingsNavRow(
+              label: l10n.settingsContactUs,
+              icon: Assets.icons.contactBookOutline,
+              chipBackground: brandChip,
+              iconColor: colors.primary,
+              onTap: () => context.push(ContactPaths.contact),
+            ),
             SettingsNavRow(
               label: l10n.settingsContentAbout,
               icon: Assets.icons.infoCircleOutline,

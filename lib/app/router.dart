@@ -19,6 +19,7 @@ import 'package:bnood/features/app_gate/app_force_update_screen.dart';
 import 'package:bnood/features/app_gate/app_gate_paths.dart';
 import 'package:bnood/features/app_gate/app_maintenance_screen.dart';
 import 'package:bnood/features/app_gate/app_optional_update_screen.dart';
+import 'package:bnood/features/contact/presentation/screens/contact_us_screen.dart';
 import 'package:bnood/features/content/presentation/screens/content_page_screen.dart';
 import 'package:bnood/features/settings/presentation/screens/app_preferences_screen.dart';
 import 'package:bnood/features/settings/presentation/screens/notification_settings_screen.dart';
@@ -75,6 +76,7 @@ String? _authRedirect(Ref ref, GoRouterState state) {
 
   if (isAppGateLocation(loc)) return null;
   if (isPublicContentPageLocation(loc)) return null;
+  if (isPublicContactLocation(loc)) return null;
 
   if (loc == AuthPaths.bootstrap) {
     if (auth.isAuthenticated && auth.user != null) {
@@ -184,6 +186,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/pages/:slug',
         builder: (_, state) =>
             ContentPageScreen(slug: state.pathParameters['slug']!),
+      ),
+      GoRoute(
+        path: ContactUsScreen.path,
+        builder: (_, _) => const ContactUsScreen(),
       ),
       GoRoute(
         path: AuthPaths.bootstrap,

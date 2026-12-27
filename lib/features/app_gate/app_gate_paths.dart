@@ -13,3 +13,7 @@ bool isAppGateLocation(String location) {
 bool isPublicContentPageLocation(String location) {
   return location.startsWith('/pages/');
 }
+
+bool isPublicContactLocation(String location) {
+  return location == '/contact';
+}

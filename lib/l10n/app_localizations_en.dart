@@ -2026,6 +2026,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsContentCancellation => 'Cancellation policy';
 
   @override
+  String get settingsContactUs => 'Contact us';
+
+  @override
+  String get contactUsTitle => 'Contact us';
+
+  @override
+  String get contactFormSectionTitle => 'Send a message';
+
+  @override
+  String get contactNameLabel => 'Name';
+
+  @override
+  String get contactNamePlaceholder => 'Ahmed Ali';
+
+  @override
+  String get contactPhoneLabel => 'Phone number';
+
+  @override
+  String get contactMessageLabel => 'Message';
+
+  @override
+  String get contactMessagePlaceholder => 'How can we help?';
+
+  @override
+  String get contactSubmitAction => 'Send';
+
+  @override
+  String get contactSubmitSuccess =>
+      'We received your message and will reply soon.';
+
+  @override
+  String get contactSubmitError =>
+      'Could not send your message. Check your connection and try again.';
+
+  @override
+  String get contactChannelsSectionTitle => 'Direct contact & social';
+
+  @override
+  String get contactChannelEmail => 'Email';
+
+  @override
+  String get contactChannelWhatsapp => 'WhatsApp';
+
+  @override
+  String get contactChannelFacebook => 'Facebook';
+
+  @override
+  String get contactChannelInstagram => 'Instagram';
+
+  @override
+  String get contactChannelLinkedin => 'LinkedIn';
+
+  @override
+  String get authContactUsLink => 'Contact us';
+
+  @override
   String get contentPageLoadingTitle => 'Page';
 
   @override

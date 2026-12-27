@@ -2004,6 +2004,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsContentCancellation => 'سياسة الإلغاء';
 
   @override
+  String get settingsContactUs => 'تواصل معانا';
+
+  @override
+  String get contactUsTitle => 'تواصل معانا';
+
+  @override
+  String get contactFormSectionTitle => 'ابعت رسالة';
+
+  @override
+  String get contactNameLabel => 'الاسم';
+
+  @override
+  String get contactNamePlaceholder => 'أحمد علي';
+
+  @override
+  String get contactPhoneLabel => 'رقم الهاتف';
+
+  @override
+  String get contactMessageLabel => 'الرسالة';
+
+  @override
+  String get contactMessagePlaceholder => 'إزاي نقدر نساعدك؟';
+
+  @override
+  String get contactSubmitAction => 'إرسال';
+
+  @override
+  String get contactSubmitSuccess => 'استلمنا رسالتك. هنرد عليك قريباً.';
+
+  @override
+  String get contactSubmitError =>
+      'ماقدرناش نرسل الرسالة. تأكد من الاتصال وحاول تاني.';
+
+  @override
+  String get contactChannelsSectionTitle => 'تواصل مباشر ووسائل التواصل';
+
+  @override
+  String get contactChannelEmail => 'البريد الإلكتروني';
+
+  @override
+  String get contactChannelWhatsapp => 'واتساب';
+
+  @override
+  String get contactChannelFacebook => 'فيسبوك';
+
+  @override
+  String get contactChannelInstagram => 'إنستغرام';
+
+  @override
+  String get contactChannelLinkedin => 'لينكدإن';
+
+  @override
+  String get authContactUsLink => 'تواصل معانا';
+
+  @override
   String get contentPageLoadingTitle => 'صفحة';
 
   @override
