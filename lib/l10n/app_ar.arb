@@ -41,6 +41,8 @@
   "projectPhotosAttachUploadPrompt": "اضغط لإرفاق صور",
   "projectPhotosAttachCameraSubtitle": "التقط صورة",
   "projectPhotosSubmitUpload": "رفع الصور",
+  "projectPhotoUploadDiscardTitle": "تجاهل رفع الصور؟",
+  "projectPhotoUploadDiscardDescription": "توجد صور لم تُرفع بعد. هل تريد الخروج دون رفع؟",
   "projectPhotosStartUpload": "اختار الصور",
   "projectPhotosUploadFailed": "الرفع فشل. جرّب تاني.",
   "projectPhotosSelectedCount": "{count} محدد",

@@ -536,7 +536,7 @@ class _DecisionBody extends StatelessWidget {
               iconWidget: iconWidget,
               onDismiss: locked ? null : onCancel,
             ),
-            AppSize.gap.gap,
+            AppSize.spaceMD.gap,
             Text(title, style: context.text.title),
           ] else ...[
             if (!showHandle && tone != AppTone.brand) ...[
@@ -546,10 +546,10 @@ class _DecisionBody extends StatelessWidget {
             Text(title, style: context.text.title),
           ],
           if (description != null && description!.isNotEmpty) ...[
-            AppSize.gap.gap,
+            AppSize.spaceMD.gap,
             Text(
               description!,
-              style: context.text.body.setColor(context.colors.muted),
+              style: context.text.body.setColor(context.colors.onSurfaceMuted),
             ),
           ],
           if (typedField != null) ...[AppSize.spaceLG.gap, typedField!],
@@ -594,7 +594,7 @@ class _DecisionDialogHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (tone != AppTone.brand)
           _DecisionToneIcon(tone: tone, icon: icon, iconWidget: iconWidget)
@@ -678,46 +678,44 @@ class _DecisionActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stackActions = showHandle || cancelLabel != null;
     final confirm = isDanger
         ? AppButton.destructive(
             text: confirmText,
-            isExpanded: showHandle,
+            isExpanded: stackActions,
             onPressed: locked || !confirmEnabled ? null : onConfirm,
           )
         : AppButton.primary(
             text: confirmText,
-            isExpanded: showHandle,
+            isExpanded: stackActions,
             onPressed: locked || !confirmEnabled ? null : onConfirm,
           );
 
     if (cancelLabel == null) {
-      return confirm;
+      return isDanger
+          ? AppButton.destructive(
+              text: confirmText,
+              isExpanded: true,
+              onPressed: locked || !confirmEnabled ? null : onConfirm,
+            )
+          : AppButton.primary(
+              text: confirmText,
+              isExpanded: true,
+              onPressed: locked || !confirmEnabled ? null : onConfirm,
+            );
     }
 
     final cancel = _neutralCancelButton(
       context: context,
       text: cancelLabel!,
-      isExpanded: showHandle,
+      isExpanded: true,
       autofocus: autofocusCancel,
       onPressed: locked ? null : onCancel,
     );
 
-    if (showHandle) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [cancel, AppSize.gap.gap, confirm],
-      );
-    }
-
-    return Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: Wrap(
-        spacing: AppSize.gap,
-        runSpacing: AppSize.gap,
-        alignment: WrapAlignment.end,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [cancel, confirm],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [cancel, AppSize.spaceSM.gap, confirm],
     );
   }
 }

@@ -344,6 +344,18 @@ abstract class AppLocalizations {
   /// **'Upload photos'**
   String get projectPhotosSubmitUpload;
 
+  /// No description provided for @projectPhotoUploadDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard photo upload?'**
+  String get projectPhotoUploadDiscardTitle;
+
+  /// No description provided for @projectPhotoUploadDiscardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You have photos that haven\'t been uploaded yet. Leave without uploading?'**
+  String get projectPhotoUploadDiscardDescription;
+
   /// No description provided for @projectPhotosStartUpload.
   ///
   /// In en, this message translates to:

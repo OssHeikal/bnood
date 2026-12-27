@@ -134,6 +134,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectPhotosSubmitUpload => 'Upload photos';
 
   @override
+  String get projectPhotoUploadDiscardTitle => 'Discard photo upload?';
+
+  @override
+  String get projectPhotoUploadDiscardDescription =>
+      'You have photos that haven\'t been uploaded yet. Leave without uploading?';
+
+  @override
   String get projectPhotosStartUpload => 'Choose photos';
 
   @override

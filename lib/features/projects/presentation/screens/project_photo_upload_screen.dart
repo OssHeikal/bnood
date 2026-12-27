@@ -246,8 +246,8 @@ class _ProjectPhotoUploadScreenState
     }
     final answer = await AppDecision.show(
       context,
-      title: l10n.voucherDiscardTitle,
-      description: l10n.voucherDiscardDescription,
+      title: l10n.projectPhotoUploadDiscardTitle,
+      description: l10n.projectPhotoUploadDiscardDescription,
       confirmLabel: l10n.discard,
       cancelLabel: l10n.cancel,
       tone: AppTone.danger,

@@ -41,6 +41,8 @@
   "projectPhotosAttachUploadPrompt": "Tap to attach photos",
   "projectPhotosAttachCameraSubtitle": "Take a photo",
   "projectPhotosSubmitUpload": "Upload photos",
+  "projectPhotoUploadDiscardTitle": "Discard photo upload?",
+  "projectPhotoUploadDiscardDescription": "You have photos that haven't been uploaded yet. Leave without uploading?",
   "projectPhotosStartUpload": "Choose photos",
   "projectPhotosUploadFailed": "Upload failed. Try again.",
   "projectPhotosSelectedCount": "{count} selected",

@@ -134,6 +134,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectPhotosSubmitUpload => 'رفع الصور';
 
   @override
+  String get projectPhotoUploadDiscardTitle => 'تجاهل رفع الصور؟';
+
+  @override
+  String get projectPhotoUploadDiscardDescription =>
+      'توجد صور لم تُرفع بعد. هل تريد الخروج دون رفع؟';
+
+  @override
   String get projectPhotosStartUpload => 'اختار الصور';
 
   @override
