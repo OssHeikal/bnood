@@ -12,8 +12,12 @@ import '../../../../core/ui/widgets/skeleton/async_value_body.dart';
 import '../../../../core/ui/widgets/buttons/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/project_photo_models.dart';
+import '../../../items/data/items_providers.dart';
+import '../../../items/data/items_repository.dart';
 import '../providers/project_photos_provider.dart';
 import '../screens/project_photo_viewer_screen.dart';
+import 'project_photos_filter_bar.dart';
+import 'project_photos_filter_sheets.dart';
 
 class ProjectDetailPhotosTab extends ConsumerStatefulWidget {
   const ProjectDetailPhotosTab({
@@ -38,6 +42,7 @@ class ProjectDetailPhotosTab extends ConsumerStatefulWidget {
 
 class _ProjectDetailPhotosTabState extends ConsumerState<ProjectDetailPhotosTab> {
   String? _itemFilter;
+  String? _itemFilterName;
   String? _stageFilter;
   final _selected = <String>{};
   bool _selectionMode = false;
@@ -89,14 +94,17 @@ class _ProjectDetailPhotosTabState extends ConsumerState<ProjectDetailPhotosTab>
     final colors = context.colors;
     final text = context.text;
     final quota = page.quota;
-    final itemChoices = <String, String>{};
-    for (final photo in page.photos) {
-      final id = photo.itemId;
-      final name = photo.itemName;
-      if (id != null && name != null && name.isNotEmpty) {
-        itemChoices[id] = name;
-      }
-    }
+    final itemChipLabel = _itemFilter != null
+        ? (_itemFilterName ?? l10n.movementsFilterItem)
+        : l10n.movementsFilterItem;
+    final stageChipLabel = _stageFilter != null
+        ? switch (_stageFilter) {
+            'before' => l10n.projectPhotoStageBefore,
+            'during' => l10n.projectPhotoStageDuring,
+            'after' => l10n.projectPhotoStageAfter,
+            _ => l10n.projectPhotosFilterStage,
+          }
+        : l10n.projectPhotosFilterStage;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -110,7 +118,25 @@ class _ProjectDetailPhotosTabState extends ConsumerState<ProjectDetailPhotosTab>
             ),
           ),
         if (quota.cap != null) _quotaBanner(l10n, colors, text, quota),
-        _filterChips(l10n, itemChoices),
+        ProjectPhotosFilterBar(
+          itemLabel: itemChipLabel,
+          stageLabel: stageChipLabel,
+          itemApplied: _itemFilter != null,
+          stageApplied: _stageFilter != null,
+          onOpenItem: () => _openItemFilter(l10n),
+          onOpenStage: () => _openStageFilter(l10n),
+          onClearItem: () => setState(() {
+            _itemFilter = null;
+            _itemFilterName = null;
+          }),
+          onClearStage: () => setState(() => _stageFilter = null),
+          showClearAll: _itemFilter != null || _stageFilter != null,
+          onClearAll: () => setState(() {
+            _itemFilter = null;
+            _itemFilterName = null;
+            _stageFilter = null;
+          }),
+        ),
         if (_selectionMode) ...[
           AppSize.spaceSM.gap,
           Row(
@@ -353,41 +379,30 @@ class _ProjectDetailPhotosTabState extends ConsumerState<ProjectDetailPhotosTab>
     );
   }
 
-  Widget _filterChips(
-    AppLocalizations l10n,
-    Map<String, String> itemChoices,
-  ) {
-    final sortedItems = itemChoices.entries.toList()
-      ..sort((a, b) => a.value.compareTo(b.value));
-
-    return Wrap(
-      spacing: AppSize.spaceSM,
-      runSpacing: AppSize.spaceSM,
-      children: [
-        FilterChip(
-          label: Text(l10n.projectPhotosItemAll),
-          selected: _itemFilter == null,
-          onSelected: (_) => setState(() => _itemFilter = null),
-        ),
-        for (final entry in sortedItems)
-          FilterChip(
-            label: Text(entry.value),
-            selected: _itemFilter == entry.key,
-            onSelected: (_) => setState(() => _itemFilter = entry.key),
-          ),
-        for (final stage in [
-          (null, l10n.projectPhotosStageAll),
-          ('before', l10n.projectPhotoStageBefore),
-          ('during', l10n.projectPhotoStageDuring),
-          ('after', l10n.projectPhotoStageAfter),
-        ])
-          FilterChip(
-            label: Text(stage.$2),
-            selected: _stageFilter == stage.$1,
-            onSelected: (_) => setState(() => _stageFilter = stage.$1),
-          ),
-      ],
+  Future<void> _openItemFilter(AppLocalizations l10n) async {
+    final items = await fetchAllCatalogItems(
+      ref.read(itemsRepositoryProvider),
     );
+    if (!mounted) return;
+    final picked = await showProjectPhotosItemSheet(
+      context,
+      items: items,
+      currentItemId: _itemFilter,
+    );
+    if (!mounted || picked == null) return;
+    setState(() {
+      _itemFilter = picked.itemId;
+      _itemFilterName = picked.itemName;
+    });
+  }
+
+  Future<void> _openStageFilter(AppLocalizations l10n) async {
+    final picked = await showProjectPhotosStageSheet(
+      context,
+      currentStage: _stageFilter,
+    );
+    if (!mounted || picked == null) return;
+    setState(() => _stageFilter = picked.stage);
   }
 
   Future<void> _deleteSelected(AppLocalizations l10n) async {

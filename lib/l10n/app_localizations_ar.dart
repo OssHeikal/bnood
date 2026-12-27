@@ -61,7 +61,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navItems => 'البنود';
 
   @override
-  String get projectDetailTabProviders => 'الموردين والصنايعية';
+  String get projectDetailTabProviders => 'الموردين';
 
   @override
   String get projectDetailTabPhotos => 'الصور';
@@ -93,6 +93,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get projectPhotosItemAll => 'كل البنود';
+
+  @override
+  String get projectPhotosFilterStage => 'المرحلة';
 
   @override
   String get projectPhotoStageBefore => 'قبل';

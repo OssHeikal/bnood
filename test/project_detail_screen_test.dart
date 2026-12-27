@@ -171,7 +171,7 @@ void main() {
     expect(
       find.descendant(
         of: tabBarFinder,
-        matching: find.text('الموردين والصنايعية'),
+        matching: find.text('الموردين'),
       ),
       findsOneWidget,
     );

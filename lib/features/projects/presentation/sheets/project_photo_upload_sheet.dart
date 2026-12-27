@@ -5,20 +5,26 @@ import '../../../../core/media/app_media_picker.dart';
 import '../../../../core/media/app_media_project_photo_upload.dart';
 import '../../../../core/services/config/extensions/num_extensions.dart';
 import '../../../../core/services/config/theme/app_colors.dart';
+import '../../../../core/services/config/theme/app_shape.dart';
 import '../../../../core/services/config/theme/app_size.dart';
+import '../../../../core/ui/widgets/app_pressable.dart';
 import '../../../../core/ui/widgets/buttons/app_button.dart';
 import '../../../../core/ui/widgets/custom_bottom_sheet.dart';
+import '../../../../core/ui/widgets/entity_picker_load_page.dart';
+import '../../../../core/ui/widgets/overlay_form_presentation.dart';
+import '../../../../core/ui/widgets/sheet_drag_handle.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../items/data/items_providers.dart';
-import '../../../items/data/item_api_record.dart';
+import '../../../items/data/items_repository.dart';
+import '../../../vouchers/presentation/models/voucher_picker_resolution.dart';
+import '../../../vouchers/presentation/screens/voucher_item_create_page.dart';
+import '../../../vouchers/presentation/widgets/voucher_picker_cards.dart';
+import '../../../vouchers/presentation/widgets/voucher_selector_field.dart';
 
-Future<bool?> showProjectPhotoUploadSheet({
-  required BuildContext context,
-  required String projectId,
-}) {
+Future<bool?> showProjectPhotoUploadSheet({required BuildContext context, required String projectId}) {
   return CustomBottomSheet.show<bool>(
     context: context,
-    title: AppLocalizations.of(context).projectDetailUploadPhotos,
+    title: null,
     builder: (context) => ProjectPhotoUploadSheetBody(projectId: projectId),
   );
 }
@@ -29,42 +35,17 @@ class ProjectPhotoUploadSheetBody extends ConsumerStatefulWidget {
   final String projectId;
 
   @override
-  ConsumerState<ProjectPhotoUploadSheetBody> createState() =>
-      _ProjectPhotoUploadSheetBodyState();
+  ConsumerState<ProjectPhotoUploadSheetBody> createState() => _ProjectPhotoUploadSheetBodyState();
 }
 
-class _ProjectPhotoUploadSheetBodyState
-    extends ConsumerState<ProjectPhotoUploadSheetBody> {
+class _ProjectPhotoUploadSheetBodyState extends ConsumerState<ProjectPhotoUploadSheetBody> {
   final _picker = AppMediaPicker();
   String? _itemId;
+  String? _itemLabel;
   String? _stage;
   bool _uploading = false;
   double _progress = 0;
   String? _error;
-  List<CatalogItem> _items = const [];
-  bool _itemsLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadItems();
-  }
-
-  Future<void> _loadItems() async {
-    try {
-      final page = await ref
-          .read(itemsRepositoryProvider)
-          .listItems(perPage: 100);
-      if (mounted) {
-        setState(() {
-          _items = page.items;
-          _itemsLoading = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _itemsLoading = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,98 +53,101 @@ class _ProjectPhotoUploadSheetBodyState
     final colors = context.colors;
     final text = context.text;
 
-    if (_itemsLoading) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSize.spaceXL),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    return Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSize.spaceMD,
-            0,
-            AppSize.spaceMD,
-            AppSize.spaceMD,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(AppSize.screenPadding, 0, AppSize.screenPadding, AppSize.spaceLG),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SheetDragHandle(),
+          AppSize.spaceMD.gap,
+          Text(l10n.projectDetailUploadPhotos, style: text.title),
+          AppSize.spaceSM.gap,
+          Text(l10n.projectPhotosStartUpload, style: text.body.copyWith(color: colors.onSurfaceMuted)),
+          AppSize.spaceLG.gap,
+          VoucherSelectorField(
+            label: l10n.item,
+            value: _itemLabel,
+            placeholder: l10n.voucherSelectItem,
+            enabled: !_uploading,
+            onTap: _pickItem,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
+          AppSize.spaceMD.gap,
+          Text(l10n.projectPhotosStageLabel, style: text.label),
+          AppSize.spaceSM.gap,
+          _StageChipRow(stage: _stage, enabled: !_uploading, onStageChanged: (value) => setState(() => _stage = value)),
+          if (_uploading) ...[AppSize.spaceMD.gap, LinearProgressIndicator(value: _progress > 0 ? _progress : null)],
+          if (_error != null) ...[
+            AppSize.spaceSM.gap,
+            Text(_error!, style: text.caption.copyWith(color: colors.error)),
+          ],
+          AppSize.spaceLG.gap,
+          Row(
             children: [
-              Text(l10n.projectPhotosPickItemLabel, style: text.label),
-              AppSize.spaceSM.gap,
-              DropdownButtonFormField<String>(
-                value: _itemId,
-                decoration: InputDecoration(
-                  hintText: l10n.projectPhotosPickItemHint,
+              Expanded(
+                child: AppButton(
+                  text: l10n.voucherAttachCamera,
+                  icon: Icons.photo_camera_outlined,
+                  onPressed: _uploading || _itemId == null ? null : () => _pickCamera(l10n),
                 ),
-                items: [
-                  for (final item in _items)
-                    DropdownMenuItem(value: item.id, child: Text(item.name)),
-                ],
-                onChanged: _uploading
-                    ? null
-                    : (v) => setState(() => _itemId = v),
               ),
-              AppSize.spaceMD.gap,
-              Text(l10n.projectPhotosStageLabel, style: text.label),
               AppSize.spaceSM.gap,
-              Wrap(
-                spacing: AppSize.spaceSM,
-                children: [
-                  for (final entry in [
-                    (null, l10n.projectPhotosStageNone),
-                    ('before', l10n.projectPhotoStageBefore),
-                    ('during', l10n.projectPhotoStageDuring),
-                    ('after', l10n.projectPhotoStageAfter),
-                  ])
-                    ChoiceChip(
-                      label: Text(entry.$2),
-                      selected: _stage == entry.$1,
-                      onSelected: _uploading
-                          ? null
-                          : (_) => setState(() => _stage = entry.$1),
-                    ),
-                ],
-              ),
-              if (_uploading) ...[
-                AppSize.spaceMD.gap,
-                LinearProgressIndicator(value: _progress > 0 ? _progress : null),
-              ],
-              if (_error != null) ...[
-                AppSize.spaceSM.gap,
-                Text(
-                  _error!,
-                  style: text.caption.copyWith(color: colors.error),
+              Expanded(
+                child: AppButton.primary(
+                  text: l10n.voucherAttachGallery,
+                  icon: Icons.photo_library_outlined,
+                  onPressed: _uploading || _itemId == null ? null : () => _pickGallery(l10n),
                 ),
-              ],
-              AppSize.spaceLG.gap,
-              Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      text: l10n.voucherAttachCamera,
-                      icon: Icons.photo_camera_outlined,
-                      onPressed: _uploading || _itemId == null
-                          ? null
-                          : () => _pickCamera(l10n),
-                    ),
-                  ),
-                  AppSize.spaceSM.gap,
-                  Expanded(
-                    child: AppButton.primary(
-                      text: l10n.voucherAttachGallery,
-                      icon: Icons.photo_library_outlined,
-                      onPressed: _uploading || _itemId == null
-                          ? null
-                          : () => _pickGallery(l10n),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
+        ],
+      ),
     );
+  }
+
+  Future<void> _pickItem() async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => EntityPickerLoadPage(
+          title: l10n.item,
+          presentation: OverlayFormPresentation.inSheet,
+          selectedId: _itemId,
+          onCreateRoute: () => const VoucherItemCreatePage(),
+          load: () async {
+            final catalogItems = await fetchAllCatalogItems(
+              ref.read(itemsRepositoryProvider),
+              status: ItemCatalogListStatus.active,
+            );
+            final items = catalogItems
+                .map((i) => (id: i.id, name: i.name, colorKey: i.colorKey, iconKey: i.iconKey))
+                .toList();
+            return EntityPickerLoadedBundle(
+              entries: items.map((i) => (i.id, i.name)).toList(),
+              tileBuilder: (ctx, id, selected, onSelect, showDivider) {
+                final item = items.firstWhere((i) => i.id == id);
+                return VoucherPickerItemCard(
+                  name: item.name,
+                  colorKey: item.colorKey,
+                  iconName: item.iconKey,
+                  selected: selected,
+                  onTap: onSelect,
+                  showDivider: showDivider,
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final label = await resolveItemLabel(ref.read, picked);
+    if (!mounted) return;
+    setState(() {
+      _itemId = picked;
+      _itemLabel = label;
+    });
   }
 
   Future<void> _pickCamera(AppLocalizations l10n) async {
@@ -212,5 +196,53 @@ class _ProjectPhotoUploadSheetBodyState
     } finally {
       uploader.close();
     }
+  }
+}
+
+class _StageChipRow extends StatelessWidget {
+  const _StageChipRow({required this.stage, required this.enabled, required this.onStageChanged});
+
+  final String? stage;
+  final bool enabled;
+  final ValueChanged<String?> onStageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final text = context.text;
+    final options = <(String?, String)>[
+      (null, l10n.projectPhotosStageNone),
+      ('before', l10n.projectPhotoStageBefore),
+      ('during', l10n.projectPhotoStageDuring),
+      ('after', l10n.projectPhotoStageAfter),
+    ];
+
+    return Wrap(
+      spacing: AppSize.spaceSM,
+      runSpacing: AppSize.spaceSM,
+      children: [
+        for (final option in options)
+          Material(
+            color: stage == option.$1 ? colors.primary : colors.surfaceSunken,
+            shape: AppShape.superellipse(radius: AppSize.radiusSM),
+            clipBehavior: Clip.antiAlias,
+            child: AppPressable(
+              onPressed: enabled ? () => onStageChanged(option.$1) : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSize.spaceMD, vertical: AppSize.spaceSM),
+                child: Text(
+                  option.$2,
+                  style: text.bodyEmphasis.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: stage == option.$1 ? colors.onPrimary : colors.onSurfaceMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }

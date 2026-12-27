@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @projectDetailTabProviders.
   ///
   /// In en, this message translates to:
-  /// **'Suppliers & craftsmen'**
+  /// **'Providers'**
   String get projectDetailTabProviders;
 
   /// No description provided for @projectDetailTabPhotos.
@@ -265,6 +265,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All items'**
   String get projectPhotosItemAll;
+
+  /// No description provided for @projectPhotosFilterStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get projectPhotosFilterStage;
 
   /// No description provided for @projectPhotoStageBefore.
   ///

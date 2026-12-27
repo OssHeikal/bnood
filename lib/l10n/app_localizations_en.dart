@@ -61,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navItems => 'Items';
 
   @override
-  String get projectDetailTabProviders => 'Suppliers & craftsmen';
+  String get projectDetailTabProviders => 'Providers';
 
   @override
   String get projectDetailTabPhotos => 'Photos';
@@ -93,6 +93,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectPhotosItemAll => 'All items';
+
+  @override
+  String get projectPhotosFilterStage => 'Stage';
 
   @override
   String get projectPhotoStageBefore => 'Before';
