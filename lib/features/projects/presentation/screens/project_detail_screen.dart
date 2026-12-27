@@ -38,7 +38,6 @@ import '../../../../core/ui/widgets/app_detail_tab_footer.dart';
 import 'package:bnood/features/projects/presentation/widgets/project_detail_movements_tab.dart';
 import 'package:bnood/features/projects/presentation/widgets/project_detail_photos_tab.dart';
 import 'package:bnood/features/projects/presentation/widgets/project_detail_providers_tab.dart';
-import 'package:bnood/features/projects/presentation/sheets/project_photo_upload_sheet.dart';
 import 'package:bnood/features/projects/presentation/providers/project_photos_provider.dart';
 import 'package:bnood/features/subscription/data/subscription_riverpod.dart';
 import 'package:bnood/features/subscription/presentation/actions/subscription_limit_handler.dart';
@@ -247,9 +246,8 @@ class _ProjectDetailBody extends ConsumerWidget {
         cap: entitlements?.photoLibraryCap,
       );
       if (!allowed || !context.mounted) return;
-      final uploaded = await showProjectPhotoUploadSheet(
-        context: context,
-        projectId: projectId,
+      final uploaded = await context.push<bool>(
+        '/projects/$projectId/photos/upload',
       );
       if (uploaded == true && context.mounted) {
         ref.invalidate(projectPhotosProvider);

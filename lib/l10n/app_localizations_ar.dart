@@ -119,6 +119,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectPhotosPickItemHint => 'اختار البند';
 
   @override
+  String get projectPhotosSectionTitle => 'الصور';
+
+  @override
+  String get projectPhotosAttachSourceTitle => 'إرفاق صور';
+
+  @override
+  String get projectPhotosAttachUploadPrompt => 'اضغط لإرفاق صور';
+
+  @override
+  String get projectPhotosAttachCameraSubtitle => 'التقط صورة';
+
+  @override
+  String get projectPhotosSubmitUpload => 'رفع الصور';
+
+  @override
   String get projectPhotosStartUpload => 'اختار الصور';
 
   @override

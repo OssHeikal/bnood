@@ -119,6 +119,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectPhotosPickItemHint => 'Choose an item';
 
   @override
+  String get projectPhotosSectionTitle => 'Photos';
+
+  @override
+  String get projectPhotosAttachSourceTitle => 'Attach photos';
+
+  @override
+  String get projectPhotosAttachUploadPrompt => 'Tap to attach photos';
+
+  @override
+  String get projectPhotosAttachCameraSubtitle => 'Take a photo';
+
+  @override
+  String get projectPhotosSubmitUpload => 'Upload photos';
+
+  @override
   String get projectPhotosStartUpload => 'Choose photos';
 
   @override

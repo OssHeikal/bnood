@@ -314,6 +314,36 @@ abstract class AppLocalizations {
   /// **'Choose an item'**
   String get projectPhotosPickItemHint;
 
+  /// No description provided for @projectPhotosSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get projectPhotosSectionTitle;
+
+  /// No description provided for @projectPhotosAttachSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach photos'**
+  String get projectPhotosAttachSourceTitle;
+
+  /// No description provided for @projectPhotosAttachUploadPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to attach photos'**
+  String get projectPhotosAttachUploadPrompt;
+
+  /// No description provided for @projectPhotosAttachCameraSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get projectPhotosAttachCameraSubtitle;
+
+  /// No description provided for @projectPhotosSubmitUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photos'**
+  String get projectPhotosSubmitUpload;
+
   /// No description provided for @projectPhotosStartUpload.
   ///
   /// In en, this message translates to:

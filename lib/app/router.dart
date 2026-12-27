@@ -36,6 +36,7 @@ import 'package:bnood/features/clients/presentation/screens/client_items_stats_s
 import 'package:bnood/features/clients/presentation/screens/movements_list_screen.dart';
 import 'package:bnood/features/home/presentation/screens/home_screen.dart';
 import 'package:bnood/features/statements/presentation/screens/client_statement_screen.dart';
+import 'package:bnood/features/projects/presentation/screens/project_photo_upload_screen.dart';
 import 'package:bnood/features/vouchers/presentation/screens/voucher_screen.dart';
 import 'package:bnood/features/providers/presentation/screens/provider_detail_screen.dart';
 import 'app_shell_directory_body.dart';
@@ -341,6 +342,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             clientId: clientId,
           );
         },
+      ),
+      GoRoute(
+        path: '/projects/:projectId/photos/upload',
+        builder: (_, state) => ProjectPhotoUploadScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
       ),
       GoRoute(
         path: '/clients/:clientId',
