@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -447,7 +448,10 @@ class _ProjectPhotoUploadScreenState
         );
       }
       if (mounted) context.pop(true);
-    } catch (_) {
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('ProjectPhotoUpload failed: $e\n$st');
+      }
       if (mounted) {
         setState(() {
           _uploadError = l10n.projectPhotosUploadFailed;

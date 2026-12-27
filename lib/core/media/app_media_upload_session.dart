@@ -1,3 +1,5 @@
+import 'app_media_upload_headers.dart';
+
 class AppMediaUploadSession {
   const AppMediaUploadSession({
     required this.assetId,
@@ -20,25 +22,14 @@ class AppMediaUploadSession {
   final String expiresAt;
 
   factory AppMediaUploadSession.fromJson(Map<String, dynamic> json) {
-    final headersRaw = json['upload_headers'];
-    final headers = <String, String>{};
-    if (headersRaw is Map) {
-      headersRaw.forEach((key, value) {
-        if (key is String && value != null) {
-          headers[key] = value.toString();
-        }
-      });
-    }
+    final headers = parseMediaUploadHeaders(
+      json['upload_headers'] as Map<dynamic, dynamic>?,
+    );
 
     Map<String, String>? thumbHeaders;
     final thumbHeadersRaw = json['thumb_upload_headers'];
     if (thumbHeadersRaw is Map) {
-      thumbHeaders = {};
-      thumbHeadersRaw.forEach((key, value) {
-        if (key is String && value != null) {
-          thumbHeaders![key] = value.toString();
-        }
-      });
+      thumbHeaders = parseMediaUploadHeaders(thumbHeadersRaw);
     }
 
     return AppMediaUploadSession(
