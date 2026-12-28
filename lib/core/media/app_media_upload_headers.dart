@@ -1,6 +1,6 @@
 /// Parses `upload_headers` from the media API for presigned PUT/POST.
-Map<String, String> parseMediaUploadHeaders(Map? raw) {
-  if (raw == null) {
+Map<String, String> parseMediaUploadHeaders(dynamic raw) {
+  if (raw == null || raw is! Map) {
     return {};
   }
 

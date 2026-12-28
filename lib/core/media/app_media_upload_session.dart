@@ -22,15 +22,12 @@ class AppMediaUploadSession {
   final String expiresAt;
 
   factory AppMediaUploadSession.fromJson(Map<String, dynamic> json) {
-    final headers = parseMediaUploadHeaders(
-      json['upload_headers'] as Map<dynamic, dynamic>?,
-    );
+    final headers = parseMediaUploadHeaders(json['upload_headers']);
 
-    Map<String, String>? thumbHeaders;
     final thumbHeadersRaw = json['thumb_upload_headers'];
-    if (thumbHeadersRaw is Map) {
-      thumbHeaders = parseMediaUploadHeaders(thumbHeadersRaw);
-    }
+    final thumbHeaders = thumbHeadersRaw == null
+        ? null
+        : parseMediaUploadHeaders(thumbHeadersRaw);
 
     return AppMediaUploadSession(
       assetId: json['asset_id'] as String,

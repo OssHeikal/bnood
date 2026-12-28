@@ -14,6 +14,11 @@ void main() {
     expect(parsed['Content-Length'], '1200');
   });
 
+  test('parseMediaUploadHeaders treats JSON array as empty', () {
+    expect(parseMediaUploadHeaders([]), isEmpty);
+    expect(parseMediaUploadHeaders(<String>[]), isEmpty);
+  });
+
   test('parseMediaUploadHeaders returns empty when only Host', () {
     expect(
       parseMediaUploadHeaders({
