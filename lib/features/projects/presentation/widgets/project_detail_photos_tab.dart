@@ -12,6 +12,7 @@ import '../../../../core/ui/widgets/skeleton/async_value_body.dart';
 import '../../../../core/ui/widgets/buttons/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/project_photo_models.dart';
+import '../../domain/project_photo_stage.dart';
 import '../../../items/data/items_providers.dart';
 import '../../../items/data/items_repository.dart';
 import '../providers/project_photos_provider.dart';
@@ -232,6 +233,7 @@ class _ProjectDetailPhotosTabState extends ConsumerState<ProjectDetailPhotosTab>
       itemBuilder: (context, index) {
         final photo = photos[index];
         final selected = _selected.contains(photo.id);
+        final stageLabel = localizedProjectPhotoStage(l10n, photo.stage);
         return GestureDetector(
           onTap: () {
             if (_selectionMode) {
@@ -280,6 +282,12 @@ class _ProjectDetailPhotosTabState extends ConsumerState<ProjectDetailPhotosTab>
                   top: AppSize.spaceXS,
                   start: AppSize.spaceXS,
                   child: _badge(l10n.projectPhotoReceiptBadge, colors),
+                ),
+              if (stageLabel != null)
+                PositionedDirectional(
+                  bottom: AppSize.spaceXS,
+                  start: AppSize.spaceXS,
+                  child: _stagePill(stageLabel, colors),
                 ),
               if (selected)
                 Container(
@@ -341,6 +349,27 @@ class _ProjectDetailPhotosTabState extends ConsumerState<ProjectDetailPhotosTab>
             fontSize: 11,
             fontWeight: FontWeight.w700,
             color: colors.primaryDark,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _stagePill(String label, AppColors colors) {
+    return Material(
+      color: colors.onSurface.withValues(alpha: 0.72),
+      shape: AppShape.superellipse(radius: AppSize.radiusSM),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSize.spaceXS,
+          vertical: 2,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: colors.surface,
           ),
         ),
       ),
