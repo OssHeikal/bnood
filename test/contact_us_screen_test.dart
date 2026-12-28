@@ -20,9 +20,6 @@ class _GuestAuth extends AuthController {
 }
 
 class _FakeContactApi extends ContactApi {
-  _FakeContactApi({this.onSubmit});
-
-  final void Function(String name, String mobile, String message)? onSubmit;
   var submitCount = 0;
 
   @override
@@ -35,7 +32,6 @@ class _FakeContactApi extends ContactApi {
     required String message,
   }) async {
     submitCount++;
-    onSubmit?.call(name, mobile, message);
   }
 
   @override

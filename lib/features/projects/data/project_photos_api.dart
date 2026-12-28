@@ -35,9 +35,9 @@ class ProjectPhotosApi {
       final response = await _dio.get<Map<String, dynamic>>(
         '/v1/projects/$projectId/photos',
         queryParameters: {
-          if (itemId != null) 'item_id': itemId,
-          if (stage != null) 'stage': stage,
-          if (cursor != null) 'cursor': cursor,
+          'item_id': ?itemId,
+          'stage': ?stage,
+          'cursor': ?cursor,
         },
         options: Options(extra: _authExtra),
       );

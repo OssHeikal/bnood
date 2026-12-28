@@ -45,9 +45,9 @@ class AppMediaApi {
           'thumb_byte_size': thumbByteSize,
           'project_id': projectId,
           'item_id': itemId,
-          if (stage != null) 'stage': stage,
-          if (caption != null) 'caption': caption,
-          if (capturedAt != null) 'captured_at': capturedAt.toUtc().toIso8601String(),
+          'stage': ?stage,
+          'caption': ?caption,
+          'captured_at': ?capturedAt?.toUtc().toIso8601String(),
         },
         options: Options(extra: _authenticatedExtra),
       );
