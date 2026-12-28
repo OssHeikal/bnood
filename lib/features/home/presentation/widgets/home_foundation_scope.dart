@@ -11,18 +11,13 @@ class HomeFoundationScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = Theme.of(context);
-    final colors = base.brightness == Brightness.dark
-        ? AppColors.dark
-        : AppColors.light;
+    final colors = base.brightness == Brightness.dark ? AppColors.dark : AppColors.light;
     final text = AppText.fromColors(colors);
     final merged = Map<Object, ThemeExtension<dynamic>>.from(base.extensions);
     merged[AppColors] = colors;
     merged[AppText] = text;
     return Theme(
-      data: base.copyWith(
-        scaffoldBackgroundColor: colors.canvas,
-        extensions: merged.values,
-      ),
+      data: base.copyWith(scaffoldBackgroundColor: colors.canvas, extensions: merged.values),
       child: child,
     );
   }

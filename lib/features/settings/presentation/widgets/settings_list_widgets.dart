@@ -10,12 +10,7 @@ import '../../../../app/widgets/shell_nav_icon.dart';
 import 'package:bnood/features/settings/presentation/widgets/menu_icon_chip.dart';
 
 class SettingsListSection extends StatelessWidget {
-  const SettingsListSection({
-    super.key,
-    required this.title,
-    required this.children,
-    required this.dividerKind,
-  });
+  const SettingsListSection({super.key, required this.title, required this.children, required this.dividerKind});
 
   final String? title;
   final List<Widget> children;
@@ -29,17 +24,8 @@ class SettingsListSection extends StatelessWidget {
       children: [
         if (title != null) ...[
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSize.spaceLG,
-              0,
-              AppSize.spaceLG,
-              AppSize.spaceSM,
-            ),
-            child: Text(
-              title!,
-              style: context.text.groupTitle,
-              textAlign: TextAlign.start,
-            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(AppSize.spaceLG, 0, AppSize.spaceLG, AppSize.spaceSM),
+            child: Text(title!, style: context.text.groupTitle, textAlign: TextAlign.start),
           ),
         ],
         Padding(
@@ -55,11 +41,7 @@ class SettingsListSection extends StatelessWidget {
                 for (var i = 0; i < children.length; i++) ...[
                   children[i],
                   if (i < children.length - 1)
-                    GroupedListDivider.build(
-                      context,
-                      kind: dividerKind,
-                      color: colors.outlineSubtle,
-                    ),
+                    GroupedListDivider.build(context, kind: dividerKind, color: colors.outlineSubtle),
                 ],
               ],
             ),
@@ -71,12 +53,7 @@ class SettingsListSection extends StatelessWidget {
 }
 
 class SettingsDestructiveRow extends StatelessWidget {
-  const SettingsDestructiveRow({
-    super.key,
-    required this.label,
-    required this.onTap,
-    this.icon,
-  });
+  const SettingsDestructiveRow({super.key, required this.label, required this.onTap, this.icon});
 
   final String label;
   final VoidCallback onTap;
@@ -128,12 +105,7 @@ class SettingsDestructiveRow extends StatelessWidget {
 }
 
 class SettingsOptionRow extends StatelessWidget {
-  const SettingsOptionRow({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+  const SettingsOptionRow({super.key, required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
@@ -165,11 +137,7 @@ class SettingsOptionRow extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    label,
-                    style: titleStyle,
-                    textAlign: TextAlign.start,
-                  ),
+                  child: Text(label, style: titleStyle, textAlign: TextAlign.start),
                 ),
                 SizedBox(
                   width: _trailingSlot,
@@ -235,19 +203,11 @@ class SettingsNavRow extends StatelessWidget {
             child: Row(
               children: [
                 if (icon != null) ...[
-                  MenuIconChip(
-                    icon: icon!,
-                    backgroundColor: chipBg,
-                    iconColor: glyph,
-                  ),
+                  MenuIconChip(icon: icon!, backgroundColor: chipBg, iconColor: glyph),
                   const SizedBox(width: AppSize.spaceMD),
                 ],
                 Expanded(
-                  child: Text(
-                    label,
-                    style: text.body,
-                    textAlign: TextAlign.start,
-                  ),
+                  child: Text(label, style: text.body, textAlign: TextAlign.start),
                 ),
                 if (showChevron) const AppChevron.forward(),
               ],

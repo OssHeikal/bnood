@@ -69,9 +69,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
     if (name != null && name.isNotEmpty && _name.text.trim().isEmpty) {
       _name.text = name;
     }
-    final phone = user.contactPhone?.trim().isNotEmpty == true
-        ? user.contactPhone!.trim()
-        : user.phone.trim();
+    final phone = user.contactPhone?.trim().isNotEmpty == true ? user.contactPhone!.trim() : user.phone.trim();
     if (phone.isNotEmpty && _phone.text.trim().isEmpty) {
       _phone.text = phone;
     }
@@ -83,11 +81,9 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
     if (_loading) return;
     setState(() => _loading = true);
     try {
-      await ref.read(contactApiProvider).submitContact(
-            name: _name.text.trim(),
-            mobile: _phone.text.trim(),
-            message: _message.text.trim(),
-          );
+      await ref
+          .read(contactApiProvider)
+          .submitContact(name: _name.text.trim(), mobile: _phone.text.trim(), message: _message.text.trim());
       if (!mounted) return;
       _message.clear();
       AppToaster.show(l10n.contactSubmitSuccess, kind: ToastKind.success);
@@ -107,28 +103,21 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
     _maybePrefillFromProfile();
     final l10n = AppLocalizations.of(context);
     final infoAsync = ref.watch(contactInfoProvider);
-    final info = infoAsync.maybeWhen(
-      data: (value) => value,
-      orElse: () => ContactInfo.defaults,
-    );
+    final info = infoAsync.maybeWhen(data: (value) => value, orElse: () => ContactInfo.defaults);
 
     return AppFormRouteCanvas(
       child: HomeFoundationScope(
         child: Scaffold(
           appBar: CustomAppBar(title: l10n.contactUsTitle),
           body: BnoodListCanvas(
+            padding: EdgeInsetsDirectional.zero,
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: AppSize.spaceMD),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      AppSize.spaceLG,
-                      0,
-                      AppSize.spaceLG,
-                      AppSize.spaceSM,
-                    ),
+                    padding: const EdgeInsetsDirectional.fromSTEB(AppSize.spaceLG, 0, AppSize.spaceLG, AppSize.spaceSM),
                     child: Text(
                       l10n.contactFormSectionTitle,
                       style: Theme.of(context).textTheme.titleSmall,
@@ -136,9 +125,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSize.spaceLG,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSize.spaceLG),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -205,22 +192,19 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                         _ContactChannelRow(
                           label: l10n.contactChannelFacebook,
                           brand: ContactBrand.facebook,
-                          onTap: () =>
-                              launchAllowedUrl(info.socialUrl('facebook')!),
+                          onTap: () => launchAllowedUrl(info.socialUrl('facebook')!),
                         ),
                       if (info.socialUrl('instagram') != null)
                         _ContactChannelRow(
                           label: l10n.contactChannelInstagram,
                           brand: ContactBrand.instagram,
-                          onTap: () =>
-                              launchAllowedUrl(info.socialUrl('instagram')!),
+                          onTap: () => launchAllowedUrl(info.socialUrl('instagram')!),
                         ),
                       if (info.socialUrl('linkedin') != null)
                         _ContactChannelRow(
                           label: l10n.contactChannelLinkedin,
                           brand: ContactBrand.linkedin,
-                          onTap: () =>
-                              launchAllowedUrl(info.socialUrl('linkedin')!),
+                          onTap: () => launchAllowedUrl(info.socialUrl('linkedin')!),
                         ),
                     ],
                   ),
@@ -235,12 +219,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
 }
 
 class _ContactChannelRow extends StatelessWidget {
-  const _ContactChannelRow({
-    required this.label,
-    required this.brand,
-    required this.onTap,
-    this.subtitle,
-  });
+  const _ContactChannelRow({required this.label, required this.brand, required this.onTap, this.subtitle});
 
   final String label;
   final String? subtitle;
@@ -285,18 +264,12 @@ class _ContactChannelRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        label,
-                        style: text.body,
-                        textAlign: TextAlign.start,
-                      ),
+                      Text(label, style: text.body, textAlign: TextAlign.start),
                       if (subtitleText != null && subtitleText.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
                           LtrIsolate.isolate(subtitleText),
-                          style: text.caption.copyWith(
-                            color: colors.onSurfaceMuted,
-                          ),
+                          style: text.caption.copyWith(color: colors.onSurfaceMuted),
                           textAlign: TextAlign.start,
                         ),
                       ],
